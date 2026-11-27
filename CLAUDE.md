@@ -1,0 +1,43 @@
+# CLAUDE.md — Overseas Studies Navigator
+
+TAC 376 (AI Product Engineering) capstone by Maksim Pavlicic, due Dec 9, 2026. A Streamlit web app that answers USC study-abroad questions only from cited, dated USC and host-school pages, verifies every citation, and abstains when information isn't published. The capstone is graded on the engineering investigation (baseline, failure probes, run diagnosis, experiments) as much as on the product.
+
+## Doc registry
+Read a doc only when the task needs it. Don't load them all every session.
+- `docs/PLAN.md` — phases, current status, requirements checklist, progress log. Read first to know where the project is.
+- `docs/DESIGN.md` — product, non-negotiable principles, scope, architecture, models/tools, real user pain points, decisions log.
+- `docs/EVALUATION.md` — the 17 test cases, scoring, experiments, trace schema, and all recorded results.
+- `docs/CAPSTONE_REQUIREMENTS.md` — condensed course requirements, memo structure, interview rubric. Reference only.
+- `docs/proposal.pdf` — the approved proposal. Reference only; never edit. Needed if the project pivots (the memo must explain changes).
+- `docs/system_diagram.png` — architecture diagram from the proposal.
+- `DEVLOG.md` — dated session log; source material for the final memo.
+
+## How to work with Maksim
+- Understand the task, propose a short plan, and **wait for approval before coding**. Ask when something is unclear; don't assume intentions.
+- Break work into small tasks. Suggest good ideas he hasn't asked for, but ask before doing them.
+- Be blunt and honest, including about your own mistakes and what you don't know.
+- Code should be concise, readable, and well thought through. Iterate, but stop at good enough.
+- He's new to Streamlit: briefly explain Streamlit-specific patterns when you introduce them.
+
+## Project rules
+- **Never fabricate results, traces, or evidence.** The memo must come from real runs. Failures are valuable evidence; record them.
+- **Product principles (details in DESIGN.md):** never guess; no asserted course equivalencies unless a source states one; explicit abstention; no unverified answers shown.
+- **Baseline discipline:** the baseline has no verifier loop and no profile filtering. Don't add either until the baseline commit is tagged and evaluated; they are Experiments 1 and 2. Every change after the baseline is an experiment: log it.
+- **Claude Agent SDK:** runs on Maksim's Pro-plan login, locally only. `ANTHROPIC_API_KEY` must never be set (it would switch to paid API billing). Disable tools and use one turn for the generator. Check the result's error flag and content, never `subtype` alone (an auth failure once reported `subtype="success"`).
+- **Gemini** (`google-genai`, `GEMINI_API_KEY`) is the verifier and evaluation judge; keep their prompts distinct. Free-tier limits are low: batch calls, handle rate-limit errors.
+- **Secrets:** keys live only in `.env` (loaded with `python-dotenv`; template in `.env-example`). Never commit, print, or log keys. Test profiles use fictional data.
+- **Commit evidence:** corpus snapshots and `traces/` JSON logs are committed; they're the permanent record (Braintrust keeps data only 14 days).
+
+## Documentation practices
+- **Update existing docs; don't create new ones in `docs/`** without asking. Decisions → the decisions log in `DESIGN.md`. Test results, experiments, run reconstruction, costs → `EVALUATION.md`. Status → `PLAN.md` checkboxes and progress log.
+- **Write a `DEVLOG.md` entry after any significant session:** date and phase, what was done, what worked or failed, decisions, evidence (commits, trace files, screenshots). Keep it short and factual.
+- Log every experiment with all six fields: observation, hypothesis, exact change, retest, result, decision. Never overwrite past results; add new rows.
+- If scope or design changes, update `DESIGN.md` and note the reason; the memo must explain pivots against `docs/proposal.pdf`.
+
+## Repo layout (planned)
+`scraper/` fetch pages → dated markdown · `corpus/` snapshots + chunks · `navigator/` retrieval, generator, verifier · `evals/` cases, scorers, Braintrust runs · `traces/` JSON per run · `scripts/` smoke tests and utilities · `app.py` Streamlit UI.
+
+## Commands
+- Activate env: `source .venv/bin/activate` (Python 3.13)
+- Smoke tests: `python scripts/smoke_claude.py`, `python scripts/smoke_gemini.py`
+- If Claude auth fails ("OAuth session expired"): run `claude`, then `/login` with the Pro account.
