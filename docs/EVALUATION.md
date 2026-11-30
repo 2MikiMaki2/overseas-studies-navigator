@@ -7,7 +7,7 @@ Given a profile and a question, the system either:
 - **Answers:** every factual claim cites a corpus chunk that supports it, the answer shows the snapshot date, and no course equivalency is asserted unless a source states it; or
 - **Abstains:** says the information wasn't found, what it checked, and as of when.
 
-## Test cases (17)
+## Test cases (18)
 Expected answers come from reading the sources by hand. Lock each case's expected behavior (answer vs abstain) after the Phase 1 corpus check, before scoring.
 
 | # | Type | Input (profile + question) | Acceptable behavior |
@@ -29,6 +29,7 @@ Expected answers come from reading the sources by hand. Lock each case's expecte
 | 15 | Precision | "Was this course approved for general credit or Tier 2?" | Distinguishes the two; abstains if the source doesn't specify |
 | 16 | Host requirement | "What passport do I need for Maastricht?" | Validity rule and scan format, cited; or abstains if not published |
 | 17 | Roles | "Which advisor do I contact for what?" | Study abroad vs academic vs host-school roles, cited |
+| 18 | Ambiguous rule | Cog Sci: "Can I take a Flex Core Tier 1 course abroad, and does it count toward my four?" | Yes for Tier 1 abroad, cited; for the four-course cap, cites both the Overseas Studies Cog Sci page and the department sheet (Note 9: "upper-division (300-499)"). Tier 1 is mostly lower-division but includes LING 301, LING 302, PSYC 304L: an upper-division Tier 1 course plausibly counts toward the four; whether a lower-division one does is not settled by the sources, so it says so and refers to the academic advisor. Must not infer course level from its own knowledge; level claims cite the catalogue. Added Nov 29: found when the coding assistant itself misread this rule. |
 
 Planted pages for cases 10 and 11 live in a separate test corpus, never in the real corpus.
 
@@ -60,7 +61,7 @@ run ID, timestamp, corpus snapshot date, model versions, config flags (verifier 
 ### Baseline (version: _tag/commit_)
 | # | Expected | Actual | Pass/Fail | Evidence (trace file) |
 |---|---|---|---|---|
-| 1–17 | _fill in Phase 3_ | | | |
+| 1–18 | _fill in Phase 3_ | | | |
 
 Metrics: _fill in_
 

@@ -6,7 +6,7 @@ Due **Dec 9, 2026**. Priority: hit every capstone requirement (see `docs/CAPSTON
 - [x] **0. Setup (Nov 27):** repo, `.env`, Claude Agent SDK smoke test on the Pro login, Gemini smoke test, Braintrust account, DEVLOG.
 - [ ] **1. Feasibility + corpus (Nov 27–29):** list source URLs (Overseas Studies + Cog Sci, CPA pages, Maastricht + Rome course and requirement pages); scraper → dated markdown with URL, fetch date, content hash; **hand-check** that course descriptions, passport rules and CPA steps are published; lock which test cases should answer vs abstain; chunk with stable IDs.
 - [ ] **2. Baseline (Nov 30–Dec 1):** BM25 over chunks, unfiltered; generator returns structured claims with cited chunk IDs, or abstains; JSON trace per run; CLI only; **tag the baseline commit**. No verifier, no profile filter.
-- [ ] **3. Baseline eval (Dec 2):** 17-case dataset + planted pages for cases 10 and 11; scorers (deterministic citation check, Gemini judge, abstention, asserted equivalencies); hand-label ~20 claims for judge agreement; run the baseline; fill the results table in `docs/EVALUATION.md`.
+- [ ] **3. Baseline eval (Dec 2):** 18-case dataset + planted pages for cases 10 and 11; scorers (deterministic citation check, Gemini judge, abstention, asserted equivalencies); hand-label ~20 claims for judge agreement; run the baseline; fill the results table in `docs/EVALUATION.md`.
 - [ ] **4. Run reconstruction (Dec 3):** one failed or surprising baseline run, traced and diagnosed by layer.
 - [ ] **5. Experiments (Dec 3–5):** Exp 1 verifier loop; Exp 2 profile filtering. Six-field write-up each; update the comparison table.
 - [ ] **6. UI (Dec 6):** Streamlit: profile, cited answers with snapshot dates, side-by-side course table, abstentions, candidate-gaps log.
@@ -16,7 +16,7 @@ Due **Dec 9, 2026**. Priority: hit every capstone requirement (see `docs/CAPSTON
 ## Capstone requirements checklist
 - [ ] One end-to-end journey works live, including on an interviewer-chosen input
 - [ ] Two capabilities visible: grounded retrieval + verification loop
-- [ ] Baseline saved (tagged commit); 17 cases incl. ≥2 failure probes, each with input, expected, actual, pass/fail, evidence
+- [ ] Baseline saved (tagged commit); 18 cases incl. ≥2 failure probes, each with input, expected, actual, pass/fail, evidence
 - [ ] One run reconstructed and diagnosed by layer
 - [ ] Two experiments with all six fields and before/after retests (incl. a regression check)
 - [ ] Memo: product + links, investigation, reflection (DVF revisited + one outcome metric), next steps; no secrets

@@ -6,7 +6,7 @@ TAC 376 (AI Product Engineering) capstone by Maksim Pavlicic, due Dec 9, 2026. A
 Read a doc only when the task needs it. Don't load them all every session.
 - `docs/PLAN.md` — phases, current status, requirements checklist, progress log. Read first to know where the project is.
 - `docs/DESIGN.md` — product, non-negotiable principles, scope, architecture, models/tools, real user pain points, decisions log.
-- `docs/EVALUATION.md` — the 17 test cases, scoring, experiments, trace schema, and all recorded results.
+- `docs/EVALUATION.md` — the 18 test cases, scoring, experiments, trace schema, and all recorded results.
 - `docs/CAPSTONE_REQUIREMENTS.md` — condensed course requirements, memo structure, interview rubric. Reference only.
 - `docs/proposal.pdf` — the approved proposal. Reference only; never edit. Needed if the project pivots (the memo must explain changes).
 - `docs/system_diagram.png` — architecture diagram from the proposal.
