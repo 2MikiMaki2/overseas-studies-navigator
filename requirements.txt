@@ -21,6 +21,7 @@ jsonschema-specifications==2025.9.1
 markdownify==1.2.4
 mcp==2.3.0
 mcp-types==2.3.0
+numpy==2.5.5
 opentelemetry-api==1.45.2
 playwright==1.65.2
 pyasn1==0.6.5
@@ -32,6 +33,7 @@ PyJWT==2.15.1
 pypdf==7.2.0
 python-dotenv==1.2.4
 python-multipart==0.0.34
+rank-bm25==0.2.2
 referencing==0.37.0
 requests==2.34.2
 rpds-py==2026.9.1

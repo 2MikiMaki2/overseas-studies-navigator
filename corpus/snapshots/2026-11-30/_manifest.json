@@ -1,0 +1,554 @@
+{
+  "sources": {
+    "osp-cogsci": {
+      "id": "osp-cogsci",
+      "url": "https://dornsife.usc.edu/overseas-studies/cognitive-science/",
+      "title": "Cognitive Science",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:14+00:00",
+      "source_modified": "2025-12-01T23:51:26Z",
+      "sha256": "d6472d6616f1c7e91e9ad2c7a86c8b454e911368fb8437e6879e3919b7bbd9ed"
+    },
+    "osp-apply": {
+      "id": "osp-apply",
+      "url": "https://dornsife.usc.edu/overseas-studies/apply/",
+      "title": "How to Apply",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:16+00:00",
+      "source_modified": "2026-09-28T16:14:39Z",
+      "sha256": "97695a9589a4ceeca3c39160de1f6a1c4bf7dcff5c5b62f3966511138ebf135a"
+    },
+    "osp-academics": {
+      "id": "osp-academics",
+      "url": "https://dornsife.usc.edu/overseas-studies/academics/",
+      "title": "Academics",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:18+00:00",
+      "source_modified": "2023-12-15T17:28:46Z",
+      "sha256": "cd4947a1d9abbb6f341bb891319dd9064901b14504704bab066f8622141fa67c"
+    },
+    "osp-faq": {
+      "id": "osp-faq",
+      "url": "https://dornsife.usc.edu/overseas-studies/frequently-asked-questions/",
+      "title": "Policies and FAQ\u2019s",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:20+00:00",
+      "source_modified": "2026-08-25T20:09:53Z",
+      "sha256": "acd442a434483be42153e5adc3e1da5b9983da61c904f0d3f448b3b822c4bf54"
+    },
+    "osp-eligibility": {
+      "id": "osp-eligibility",
+      "url": "https://dornsife.usc.edu/overseas-studies/eligibility/",
+      "title": "Eligibility",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:22+00:00",
+      "source_modified": "2026-08-25T20:07:03Z",
+      "sha256": "828f8e398db76c0003c2b352028262972a7a450fccab617012697d3d85b2c1d5"
+    },
+    "osp-advisors": {
+      "id": "osp-advisors",
+      "url": "https://dornsife.usc.edu/overseas-studies/study-abroad-advisors/",
+      "title": "Meet Our Staff",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:23+00:00",
+      "source_modified": "2026-09-08T16:25:42Z",
+      "sha256": "c5e857fc1961ed2327dd6dfdacde452c147d8d11a39dcaaf3ef13304faa0a0dd"
+    },
+    "osp-before-you-apply": {
+      "id": "osp-before-you-apply",
+      "url": "https://dornsife.usc.edu/overseas-studies/goals-of-study-abroad/",
+      "title": "Before You Apply",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:25+00:00",
+      "source_modified": "2026-06-17T22:38:05Z",
+      "sha256": "3e2b221a8e5913b45d40bd0eceb6bd3870e80fb529ee6ae799a3e361903662d1"
+    },
+    "osp-finances": {
+      "id": "osp-finances",
+      "url": "https://dornsife.usc.edu/overseas-studies/finances-cost-aid-scholarships/",
+      "title": "Finances \u2013 Cost, Aid, Scholarships",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:27+00:00",
+      "source_modified": "2026-11-09T17:06:19Z",
+      "sha256": "7dfc90c1f8369d2207be0b52361880b4af61e7c20f5e6e5aea53255eb07441ba"
+    },
+    "osp-families": {
+      "id": "osp-families",
+      "url": "https://dornsife.usc.edu/overseas-studies/information-for-families/",
+      "title": "Information for Families",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:29+00:00",
+      "source_modified": "2025-06-10T19:12:13Z",
+      "sha256": "49f61eb238ff4c2a0ae0d5d32784d70806bd50b2c86d2c9d4ba0dc97b9d612f3"
+    },
+    "osp-next-steps": {
+      "id": "osp-next-steps",
+      "url": "https://dornsife.usc.edu/overseas-studies/next-steps-after-applying/",
+      "title": "Next Steps After Applying",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:30+00:00",
+      "source_modified": "2026-05-13T18:26:36Z",
+      "sha256": "2f9863997f2ce2e592de5647a5cd52a8d7bf8fd11f1345dafb6f962d471c671f"
+    },
+    "osp-travel-documents": {
+      "id": "osp-travel-documents",
+      "url": "https://dornsife.usc.edu/overseas-studies/travel-documents/",
+      "title": "Travel Documents",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:32+00:00",
+      "source_modified": "2023-03-30T20:27:43Z",
+      "sha256": "087d4fea1cdc5bae9f9257d085a2b2cedf3d020253c698e8cd3cd091ad5a913c"
+    },
+    "osp-accepted": {
+      "id": "osp-accepted",
+      "url": "https://dornsife.usc.edu/overseas-studies/accepted/",
+      "title": "Accepted Students",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:34+00:00",
+      "source_modified": "2026-10-28T16:46:45Z",
+      "sha256": "174750f54f8907722ce077353401820d37e12ffc7324111ba8d8f71edfc2e613"
+    },
+    "osp-advisor-resources": {
+      "id": "osp-advisor-resources",
+      "url": "https://dornsife.usc.edu/overseas-studies/resources-for-academic-advisors/",
+      "title": "Resources for Academic Advisors",
+      "category": "usc-overseas-studies",
+      "fetched_at": "2026-11-30T22:40:36+00:00",
+      "source_modified": "2026-02-03T18:24:03Z",
+      "sha256": "657f81f3acc2e86f7b0311b5e5cf595d57ea6a5f7768531c35cd690ede924038"
+    },
+    "cgsc-undergrad": {
+      "id": "cgsc-undergrad",
+      "url": "https://dornsife.usc.edu/cognitive-science/undergraduate-studies/",
+      "title": "Undergraduate Studies",
+      "category": "usc-cogsci",
+      "fetched_at": "2026-11-30T22:40:37+00:00",
+      "source_modified": "2024-09-10T20:08:28Z",
+      "sha256": "3d8ea40bdd48eea35248d00476fed726773791a1d55fd07da726124d192ef32e"
+    },
+    "cgsc-catalogue": {
+      "id": "cgsc-catalogue",
+      "url": "https://catalogue.usc.edu/preview_program.php?catoid=22&poid=31909",
+      "title": "Program: Cognitive Science (BA) - University of Southern California",
+      "category": "usc-cogsci",
+      "fetched_at": "2026-11-30T22:40:39+00:00",
+      "source_modified": "",
+      "sha256": "7d4f55347a4107f99a417e84aa6c6b03cace86b63a7417f1a5ad198393280823"
+    },
+    "usc-catalogue-registration": {
+      "id": "usc-catalogue-registration",
+      "url": "https://catalogue.usc.edu/content.php?catoid=22&navoid=9131",
+      "title": "Registration - University of Southern California",
+      "category": "usc-catalogue",
+      "fetched_at": "2026-11-30T22:40:46+00:00",
+      "source_modified": "",
+      "sha256": "60feee34c10a8448674a608d36cb3391b43f3b73d7adffb0c314ac888208113f"
+    },
+    "cgsc-sheet-psyc-2025": {
+      "id": "cgsc-sheet-psyc-2025",
+      "url": "https://dornsife.usc.edu/psyc/wp-content/uploads/sites/81/2025/07/BA-CGSC-Effective-Fall-2025-Updated-07-2025.pdf",
+      "title": "cgsc-sheet-psyc-2025",
+      "category": "usc-cogsci",
+      "fetched_at": "2026-11-30T22:40:52+00:00",
+      "source_modified": "Wed, 09 Jul 2025 18:00:28 GMT",
+      "sha256": "c250b9c9e9f242f57eeb087691d2d298cd947e308ce68243393e3118f30afd39"
+    },
+    "sta-maastricht-ces": {
+      "id": "sta-maastricht-ces",
+      "url": "https://studenttravelabroad.usc.edu/index.cfm?FuseAction=Programs.ViewProgramAngular&id=10005",
+      "title": "Maastricht University - Semester or Year Abroad",
+      "category": "program-maastricht",
+      "fetched_at": "2026-11-30T22:40:53+00:00",
+      "source_modified": "2026-11-13T17:46:20",
+      "sha256": "c2c6730b0f520630d81425d44a2d425cb24d52a47fb9f0847748af4e83001558"
+    },
+    "ces-pne": {
+      "id": "ces-pne",
+      "url": "https://cessemester.dreamapply.com/courses/course/15-psychology-neuroscience-europe",
+      "title": "Psychology & Neuroscience in Europe - Center for European Studies, Maastricht University",
+      "category": "program-maastricht",
+      "fetched_at": "2026-11-30T22:40:56+00:00",
+      "source_modified": "",
+      "sha256": "467a6d73d40056c772793f8e1513f805042b9364434df4dae8bee3c784c16270"
+    },
+    "ces-how-to-apply": {
+      "id": "ces-how-to-apply",
+      "url": "https://cessemester.dreamapply.com/news/new/2-apply",
+      "title": "How to apply - Center for European Studies, Maastricht University",
+      "category": "program-maastricht",
+      "fetched_at": "2026-11-30T22:40:58+00:00",
+      "source_modified": "",
+      "sha256": "4b9638916cc68f521419b4fde78518ecd2938d49b83521167b81c610a41701c0"
+    },
+    "um-pne-curriculum": {
+      "id": "um-pne-curriculum",
+      "url": "https://www.maastrichtuniversity.nl/psychology-neuroscience-europe-courses-and-curriculum",
+      "title": "Psychology & Neuroscience in Europe: courses and curriculum - Maastricht University",
+      "category": "program-maastricht",
+      "fetched_at": "2026-11-30T22:40:59+00:00",
+      "source_modified": "",
+      "sha256": "86bd16bda4887959ed64459c2d31731e62af3b32630036bb4e4f55fbaa9a4ab4"
+    },
+    "um-course-PNE2007": {
+      "id": "um-course-PNE2007",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PNE2007",
+      "title": "PNE2007 Developmental Cognitive Neuroscience",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:01+00:00",
+      "source_modified": "",
+      "sha256": "126c6a424ce6241bb0f565b90a3ab49097c1a25887235a1697dd013eb14cc0d0"
+    },
+    "um-course-PSY3382": {
+      "id": "um-course-PSY3382",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3382",
+      "title": "PSY3382 Psychedelic Medicine: The therapeutic Potential of mind-altering Substances",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:07+00:00",
+      "source_modified": "",
+      "sha256": "9b61b2cf9d8197f231ba4cd453565e307309f3f1f6276321aec5b06c5415b93e"
+    },
+    "um-course-SSC1005": {
+      "id": "um-course-SSC1005",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC1005",
+      "title": "SSC1005 Introduction to Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:13+00:00",
+      "source_modified": "",
+      "sha256": "acc7df397bd00f0df6f88d0fcb3c482e4a87e1feb16520ffe66a578222f405b6"
+    },
+    "um-course-EBC2031": {
+      "id": "um-course-EBC2031",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EBC2031",
+      "title": "EBC2031 The Psychology of Professional Learning and Development",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:19+00:00",
+      "source_modified": "",
+      "sha256": "6303bb99ec5a7099c25a9b64ca396b5db7e974967b85a52653b83afbf215fcef"
+    },
+    "um-course-IPN3665": {
+      "id": "um-course-IPN3665",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3665",
+      "title": "IPN3665 Psychopharmacology and Biopsychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:25+00:00",
+      "source_modified": "",
+      "sha256": "4967b16b1029238fbce76d2d9ac65affef582067220fba57e7256922516ba737"
+    },
+    "um-course-SSC2062": {
+      "id": "um-course-SSC2062",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2062",
+      "title": "SSC2062 Foundations of Cognitive Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:31+00:00",
+      "source_modified": "",
+      "sha256": "8caf6838d61b726e4b1007130f2263d9f46bbabe5a01c7201bd2f6642b73686b"
+    },
+    "um-course-EBC2032": {
+      "id": "um-course-EBC2032",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EBC2032",
+      "title": "EBC2032 Managing Learning and Development at Work",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:37+00:00",
+      "source_modified": "",
+      "sha256": "3977f2e68fe29d34d43ce7c5374339c885cda0f8bdc8b1b614647bbdbccbf274"
+    },
+    "um-course-SSC3019": {
+      "id": "um-course-SSC3019",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC3019",
+      "title": "SSC3019 Human Reasoning and Complex Cognition",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:42+00:00",
+      "source_modified": "",
+      "sha256": "f2acd72b4a30b86cf1b28e041cbbe577f9d5531487a7c2dd4d9831cb705ca10f"
+    },
+    "um-course-SSC2063": {
+      "id": "um-course-SSC2063",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2063",
+      "title": "SSC2063 The Psychology of Individual Differences: Personality and Intelligence",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:48+00:00",
+      "source_modified": "",
+      "sha256": "5d03c0b25bad8a8ecce3aa4202cf2405983e32552a28cfcd8896ed0829965887"
+    },
+    "um-course-EBC2103": {
+      "id": "um-course-EBC2103",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EBC2103",
+      "title": "EBC2103 Economic Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:54+00:00",
+      "source_modified": "",
+      "sha256": "6bffae21c4b9c687d6caa95bbebcaabe2b7f441f5f7a293cfa688fee3cc1bcd8"
+    },
+    "um-course-PSY3344": {
+      "id": "um-course-PSY3344",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3344",
+      "title": "PSY3344 Work and Organisational Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:41:59+00:00",
+      "source_modified": "",
+      "sha256": "7bcca8bd3c3154ddeeaf57f57562ae0b4236e9be0edc8e54caad50b2e327076c"
+    },
+    "um-course-POS2001": {
+      "id": "um-course-POS2001",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/POS2001",
+      "title": "POS2001 Positive Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:05+00:00",
+      "source_modified": "",
+      "sha256": "e5d8ce27d7a26c7476e04a32607d5f414f7ae91e3bea69088d8272acf480da86"
+    },
+    "um-course-PSY3339": {
+      "id": "um-course-PSY3339",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3339",
+      "title": "PSY3339 Group Dynamics",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:10+00:00",
+      "source_modified": "",
+      "sha256": "65b7269d2538b62ebc9ff228fe903379a962d5c577b3474d596bda13ea38eb60"
+    },
+    "um-course-PSY3389": {
+      "id": "um-course-PSY3389",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3389",
+      "title": "PSY3389 Applied Social Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:15+00:00",
+      "source_modified": "",
+      "sha256": "e0f197e218b4417e1d26bd106fe6ed366cbf8dc994d1d59f0ec5d18f38961f8f"
+    },
+    "um-course-SSC2019": {
+      "id": "um-course-SSC2019",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2019",
+      "title": "SSC2019 Social Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:21+00:00",
+      "source_modified": "",
+      "sha256": "81b70b87035543fc384ec7a4b265b874fb2d0c5da3b2006370be594985af0af5"
+    },
+    "um-course-EUH2003": {
+      "id": "um-course-EUH2003",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EUH2003",
+      "title": "EUH2003 Social Psychology and Health",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:27+00:00",
+      "source_modified": "",
+      "sha256": "57a0136a1d51b6344d9e7b4ef55e1e1b28825f8d275143f89533ca0816670b7c"
+    },
+    "um-course-PSY3332": {
+      "id": "um-course-PSY3332",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3332",
+      "title": "PSY3332 Social Neuroscience",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:33+00:00",
+      "source_modified": "",
+      "sha256": "771a021de51acaa7558c4a4473daaa759444eb49a5c497e87e915f00001b6265"
+    },
+    "um-course-PSY3357": {
+      "id": "um-course-PSY3357",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3357",
+      "title": "PSY3357 Political Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:38+00:00",
+      "source_modified": "",
+      "sha256": "358a5ae9bdbab44a2706d1e445d465b4d80cfd02b26600cfa0e3bf95f8a6bf44"
+    },
+    "um-course-PSY3367": {
+      "id": "um-course-PSY3367",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3367",
+      "title": "PSY3367 Sexuality",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:44+00:00",
+      "source_modified": "",
+      "sha256": "f1708bf3eff9b4b2acdf2adabf91e17d105381241e051430beb3f498eacb7af1"
+    },
+    "um-course-PSY3384": {
+      "id": "um-course-PSY3384",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3384",
+      "title": "PSY3384 Aggression",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:49+00:00",
+      "source_modified": "",
+      "sha256": "a2c278993afbc7efa4ed01590df495368239af02f290d0a5f747cc0fbc36471a"
+    },
+    "um-course-HUM3029": {
+      "id": "um-course-HUM3029",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/HUM3029",
+      "title": "HUM3029 Literature, Art and Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:42:54+00:00",
+      "source_modified": "",
+      "sha256": "adc72303bb752fd1c37804a8985876e1b7b281c68212f2350c20ab5bd96d54c8"
+    },
+    "um-course-NEU2003": {
+      "id": "um-course-NEU2003",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU2003",
+      "title": "NEU2003 Neuroethology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:00+00:00",
+      "source_modified": "",
+      "sha256": "aefd68900e08f2fb0d5bf5c71b02d3beaffbaf3fbc6df436e687d61202f47641"
+    },
+    "um-course-NEU2005": {
+      "id": "um-course-NEU2005",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU2005",
+      "title": "NEU2005 Systems Neuroscience",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:05+00:00",
+      "source_modified": "",
+      "sha256": "a20d503fc6d8ba0e14d2b44fa00ac280c59f432786768dcfbd97fb4cae01c359"
+    },
+    "um-course-NEU2004": {
+      "id": "um-course-NEU2004",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU2004",
+      "title": "NEU2004 Neural Circuits and Dynamics",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:10+00:00",
+      "source_modified": "",
+      "sha256": "7601c125121515038f70e590ea642ac5effc16ccfa3f345722fd067a38f6f88b"
+    },
+    "um-course-IPN3666": {
+      "id": "um-course-IPN3666",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3666",
+      "title": "IPN3666 Methods of Cognitive Neuroscience",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:16+00:00",
+      "source_modified": "",
+      "sha256": "0be567cb0b9a6dd6a4e29832e5026215586e97dcce3278fed034f4e60a6b61cc"
+    },
+    "um-course-IPN3681": {
+      "id": "um-course-IPN3681",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3681",
+      "title": "IPN3681 Storing Experiences, Predicting Perception",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:22+00:00",
+      "source_modified": "",
+      "sha256": "d8b6fc71311d1623bf15c4ca51a58e9d1ea58bc33eca44da0ee7f18740881a63"
+    },
+    "um-course-IPN3682": {
+      "id": "um-course-IPN3682",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3682",
+      "title": "IPN3682 Action and Motivation",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:28+00:00",
+      "source_modified": "",
+      "sha256": "d1e90192674238932bfd2b6a72cb6742fc17e816d2f3f78b59b892b925680818"
+    },
+    "um-course-KEN1210": {
+      "id": "um-course-KEN1210",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/KEN1210",
+      "title": "KEN1210 Computational and Cognitive Neuroscience",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:33+00:00",
+      "source_modified": "",
+      "sha256": "bdbe20d0ccd1b73d99ec2208cdfa3a8fa49dbe285a35893d7fd8258195b6c77a"
+    },
+    "um-course-NEU1003": {
+      "id": "um-course-NEU1003",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU1003",
+      "title": "NEU1003 Computational Neuroscience",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:38+00:00",
+      "source_modified": "",
+      "sha256": "4d93c4fbce50e021b3253764262b2c7dc77f7be0595f4dd46f5723c1cfcee904"
+    },
+    "um-course-PSY3359": {
+      "id": "um-course-PSY3359",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3359",
+      "title": "PSY3359 Child Neuropsychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:44+00:00",
+      "source_modified": "",
+      "sha256": "08fb3a91b320553d41660f24e882d2b0c3bbef299e840e92588a033c3fac5c3e"
+    },
+    "um-course-SSC2006": {
+      "id": "um-course-SSC2006",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2006",
+      "title": "SSC2006 Developmental Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:50+00:00",
+      "source_modified": "",
+      "sha256": "f1ee6c42dabe610f03955fa435b94432c766e0d5cf46f0a7a9533e0400cebc8f"
+    },
+    "um-course-PSY3312": {
+      "id": "um-course-PSY3312",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3312",
+      "title": "PSY3312 Psychopharmacology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:43:55+00:00",
+      "source_modified": "",
+      "sha256": "650707f0a62b0ec78bcf064458c76347d04048f77a0b38edb0e120a87f1b5607"
+    },
+    "um-course-PSY3370": {
+      "id": "um-course-PSY3370",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3370",
+      "title": "PSY3370 Hormones, the Brain and Behaviour",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:44:01+00:00",
+      "source_modified": "",
+      "sha256": "fcb1b1ba3f4675c8d1f3b3a80310345158afcbe54616ba1a880661f9fd21d1d1"
+    },
+    "um-course-PSY3369": {
+      "id": "um-course-PSY3369",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3369",
+      "title": "PSY3369 Adult Neuropsychology: An Introduction",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:44:06+00:00",
+      "source_modified": "",
+      "sha256": "9dce7ed93da1cb0f95e4079e7388ba5968725e350075da27dfa420435ecadd61"
+    },
+    "um-course-SSC2004": {
+      "id": "um-course-SSC2004",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2004",
+      "title": "SSC2004 Clinical Psychology",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:44:11+00:00",
+      "source_modified": "",
+      "sha256": "ccaf193472a0c48518907d86662aab1263ec6997207ab2fe228960a4da022d15"
+    },
+    "um-course-PSY3343": {
+      "id": "um-course-PSY3343",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3343",
+      "title": "PSY3343 Forensic and Legal Psychology in a Nutshell",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:44:16+00:00",
+      "source_modified": "",
+      "sha256": "68235dc68e577def8f4916ee7baa53f8ef36c1c66ed5feb7e3ea5766c07f5cfa"
+    },
+    "um-course-PSY3375": {
+      "id": "um-course-PSY3375",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3375",
+      "title": "PSY3375 Neuropsychology and Law",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:44:22+00:00",
+      "source_modified": "",
+      "sha256": "828f0fd7a9e3ca93950e34c72f5ea30f6a969dfad277ca744fa900f5aa0687a8"
+    },
+    "um-course-SSC2050": {
+      "id": "um-course-SSC2050",
+      "url": "https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2050",
+      "title": "SSC2050 Psychology and Law",
+      "category": "program-maastricht-course",
+      "fetched_at": "2026-11-30T22:44:27+00:00",
+      "source_modified": "",
+      "sha256": "bf4e4763177d6d00cccb4e8c1b3147d8dd8390cf60f07510ffeafce8b4f44acc"
+    },
+    "ann-rome": {
+      "id": "ann-rome",
+      "url": "https://annenberg.usc.edu/current-students/international-programs/rome-italy",
+      "title": "Rome, Italy | USC Annenberg School for Communication and Journalism",
+      "category": "program-rome",
+      "fetched_at": "2026-11-30T22:44:32+00:00",
+      "source_modified": "",
+      "sha256": "d84f7e06f52ea4a40067a90fbaade4f067694f21cc1b0dc6a97f4af6e618f5ea"
+    },
+    "ann-intl-faq": {
+      "id": "ann-intl-faq",
+      "url": "https://annenberg.usc.edu/current-students/international-programs/faq-international-programs",
+      "title": "FAQ for International Programs | USC Annenberg School for Communication and Journalism",
+      "category": "program-rome",
+      "fetched_at": "2026-11-30T22:44:34+00:00",
+      "source_modified": "",
+      "sha256": "68919f1707fe9997cd03b31514f8bff1bcf2261d1fc320ec8948d5a8e227c360"
+    }
+  },
+  "failed": {}
+}
