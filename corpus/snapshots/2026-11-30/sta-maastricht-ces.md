@@ -3,7 +3,7 @@ id: sta-maastricht-ces
 url: https://studenttravelabroad.usc.edu/index.cfm?FuseAction=Programs.ViewProgramAngular&id=10005
 title: Maastricht University - Semester or Year Abroad
 category: program-maastricht
-fetched_at: 2026-11-30T22:40:53+00:00
+fetched_at: 2026-11-30T23:09:14+00:00
 source_modified: 2026-11-13T17:46:20
 sha256: c2c6730b0f520630d81425d44a2d425cb24d52a47fb9f0847748af4e83001558
 ---

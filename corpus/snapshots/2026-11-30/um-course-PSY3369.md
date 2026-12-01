@@ -3,7 +3,7 @@ id: um-course-PSY3369
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3369
 title: PSY3369 Adult Neuropsychology: An Introduction
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:44:06+00:00
+fetched_at: 2026-11-30T23:12:20+00:00
 source_modified: 
 sha256: 9dce7ed93da1cb0f95e4079e7388ba5968725e350075da27dfa420435ecadd61
 ---

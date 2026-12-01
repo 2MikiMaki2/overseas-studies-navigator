@@ -3,7 +3,7 @@ id: ann-rome
 url: https://annenberg.usc.edu/current-students/international-programs/rome-italy
 title: Rome, Italy | USC Annenberg School for Communication and Journalism
 category: program-rome
-fetched_at: 2026-11-30T22:44:32+00:00
+fetched_at: 2026-11-30T23:12:47+00:00
 source_modified: 
 sha256: d84f7e06f52ea4a40067a90fbaade4f067694f21cc1b0dc6a97f4af6e618f5ea
 ---

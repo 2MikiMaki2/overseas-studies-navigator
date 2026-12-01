@@ -3,7 +3,7 @@ id: um-course-PSY3367
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3367
 title: PSY3367 Sexuality
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:44+00:00
+fetched_at: 2026-11-30T23:10:59+00:00
 source_modified: 
 sha256: f1708bf3eff9b4b2acdf2adabf91e17d105381241e051430beb3f498eacb7af1
 ---

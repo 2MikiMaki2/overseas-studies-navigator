@@ -3,7 +3,7 @@ id: um-course-IPN3666
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3666
 title: IPN3666 Methods of Cognitive Neuroscience
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:16+00:00
+fetched_at: 2026-11-30T23:11:30+00:00
 source_modified: 
 sha256: 0be567cb0b9a6dd6a4e29832e5026215586e97dcce3278fed034f4e60a6b61cc
 ---

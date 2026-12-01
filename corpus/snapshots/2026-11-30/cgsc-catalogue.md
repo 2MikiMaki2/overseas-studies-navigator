@@ -3,7 +3,7 @@ id: cgsc-catalogue
 url: https://catalogue.usc.edu/preview_program.php?catoid=22&poid=31909
 title: Program: Cognitive Science (BA) - University of Southern California
 category: usc-cogsci
-fetched_at: 2026-11-30T22:40:39+00:00
+fetched_at: 2026-11-30T23:09:03+00:00
 source_modified: 
 sha256: 7d4f55347a4107f99a417e84aa6c6b03cace86b63a7417f1a5ad198393280823
 ---

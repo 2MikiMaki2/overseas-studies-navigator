@@ -3,7 +3,7 @@ id: um-course-NEU1003
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU1003
 title: NEU1003 Computational Neuroscience
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:38+00:00
+fetched_at: 2026-11-30T23:11:53+00:00
 source_modified: 
 sha256: 4d93c4fbce50e021b3253764262b2c7dc77f7be0595f4dd46f5723c1cfcee904
 ---

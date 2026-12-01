@@ -3,7 +3,7 @@ id: um-course-POS2001
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/POS2001
 title: POS2001 Positive Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:05+00:00
+fetched_at: 2026-11-30T23:10:19+00:00
 source_modified: 
 sha256: e5d8ce27d7a26c7476e04a32607d5f414f7ae91e3bea69088d8272acf480da86
 ---

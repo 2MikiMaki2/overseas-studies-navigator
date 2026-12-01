@@ -3,7 +3,7 @@ id: um-course-EBC2031
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EBC2031
 title: EBC2031 The Psychology of Professional Learning and Development
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:19+00:00
+fetched_at: 2026-11-30T23:09:37+00:00
 source_modified: 
 sha256: 6303bb99ec5a7099c25a9b64ca396b5db7e974967b85a52653b83afbf215fcef
 ---

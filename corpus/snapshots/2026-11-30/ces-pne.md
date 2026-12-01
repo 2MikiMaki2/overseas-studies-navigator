@@ -3,7 +3,7 @@ id: ces-pne
 url: https://cessemester.dreamapply.com/courses/course/15-psychology-neuroscience-europe
 title: Psychology & Neuroscience in Europe - Center for European Studies, Maastricht University
 category: program-maastricht
-fetched_at: 2026-11-30T22:40:56+00:00
+fetched_at: 2026-11-30T23:09:17+00:00
 source_modified: 
 sha256: 467a6d73d40056c772793f8e1513f805042b9364434df4dae8bee3c784c16270
 ---

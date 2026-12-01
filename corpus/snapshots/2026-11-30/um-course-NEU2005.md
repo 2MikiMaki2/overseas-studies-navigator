@@ -3,7 +3,7 @@ id: um-course-NEU2005
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU2005
 title: NEU2005 Systems Neuroscience
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:05+00:00
+fetched_at: 2026-11-30T23:11:20+00:00
 source_modified: 
 sha256: a20d503fc6d8ba0e14d2b44fa00ac280c59f432786768dcfbd97fb4cae01c359
 ---

@@ -3,7 +3,7 @@ id: um-course-HUM3029
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/HUM3029
 title: HUM3029 Literature, Art and Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:54+00:00
+fetched_at: 2026-11-30T23:11:09+00:00
 source_modified: 
 sha256: adc72303bb752fd1c37804a8985876e1b7b281c68212f2350c20ab5bd96d54c8
 ---

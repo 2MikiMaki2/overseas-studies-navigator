@@ -40,4 +40,7 @@ Read a doc only when the task needs it. Don't load them all every session.
 ## Commands
 - Activate env: `source .venv/bin/activate` (Python 3.13)
 - Smoke tests: `python scripts/smoke_claude.py`, `python scripts/smoke_gemini.py`
+- Corpus: `python scraper/fetch.py` (new dated snapshot; `--only ID ...` for some sources), then `python scraper/chunk.py` (writes `chunks.jsonl` into the latest snapshot folder). Sources are in `corpus/sources.json`.
+- Retrieval check: `python scripts/search.py "question" -k 8`
+- After any scrape, read the snapshots: the fetch report says "no failures" even when content is empty or garbled (happened three times in Phase 1).
 - If Claude auth fails ("OAuth session expired"): run `claude`, then `/login` with the Pro account.

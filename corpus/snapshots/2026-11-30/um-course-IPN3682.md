@@ -3,7 +3,7 @@ id: um-course-IPN3682
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3682
 title: IPN3682 Action and Motivation
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:28+00:00
+fetched_at: 2026-11-30T23:11:42+00:00
 source_modified: 
 sha256: d1e90192674238932bfd2b6a72cb6742fc17e816d2f3f78b59b892b925680818
 ---

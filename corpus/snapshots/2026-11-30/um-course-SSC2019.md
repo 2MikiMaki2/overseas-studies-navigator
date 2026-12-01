@@ -3,7 +3,7 @@ id: um-course-SSC2019
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2019
 title: SSC2019 Social Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:21+00:00
+fetched_at: 2026-11-30T23:10:37+00:00
 source_modified: 
 sha256: 81b70b87035543fc384ec7a4b265b874fb2d0c5da3b2006370be594985af0af5
 ---

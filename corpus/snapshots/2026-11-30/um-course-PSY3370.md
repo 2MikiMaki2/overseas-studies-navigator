@@ -3,7 +3,7 @@ id: um-course-PSY3370
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3370
 title: PSY3370 Hormones, the Brain and Behaviour
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:44:01+00:00
+fetched_at: 2026-11-30T23:12:15+00:00
 source_modified: 
 sha256: fcb1b1ba3f4675c8d1f3b3a80310345158afcbe54616ba1a880661f9fd21d1d1
 ---

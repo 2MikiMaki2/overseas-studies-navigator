@@ -3,7 +3,7 @@ id: um-course-NEU2003
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU2003
 title: NEU2003 Neuroethology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:00+00:00
+fetched_at: 2026-11-30T23:11:14+00:00
 source_modified: 
 sha256: aefd68900e08f2fb0d5bf5c71b02d3beaffbaf3fbc6df436e687d61202f47641
 ---

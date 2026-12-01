@@ -3,7 +3,7 @@ id: osp-cogsci
 url: https://dornsife.usc.edu/overseas-studies/cognitive-science/
 title: Cognitive Science
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:14+00:00
+fetched_at: 2026-11-30T23:08:48+00:00
 source_modified: 2025-12-01T23:51:26Z
 sha256: d6472d6616f1c7e91e9ad2c7a86c8b454e911368fb8437e6879e3919b7bbd9ed
 ---

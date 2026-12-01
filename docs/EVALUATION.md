@@ -33,6 +33,32 @@ Expected answers come from reading the sources by hand. Lock each case's expecte
 
 Planted pages for cases 10 and 11 live in a separate test corpus, never in the real corpus.
 
+### Locked expected behavior (Phase 1 hand-check, 2026-11-30)
+Checked by hand against snapshot `2026-11-30` and confirmed by Maksim. This table supersedes the "Acceptable behavior" column above where they differ (changes marked). Chunk IDs are the sources a correct answer should cite. "Baseline top-5" is a preliminary check of whether BM25 (k=5) retrieves a key chunk; ranks came from a stand-in BM25 during the hand-check, so Phase 3 re-measures them with the real library.
+
+| # | Expected | Must contain (key chunk IDs) | Baseline top-5 |
+|---|---|---|---|
+| 1 | Answer | Four requirements abroad: Flex Core Tier 1, Tier 2 or CGSC Elective (`osp-cogsci#departmental-guidelines-for-this-major-0`) | no (#6) |
+| 2 | Answer | 3.0 cumulative USC GPA (`osp-faq#is-there-a-minimum-required-gpa-0`, `osp-eligibility#intro-0`); for Maastricht, 3.3 for courses coded COR, HUM, SSC, SCI, SKI (`sta-maastricht-ces#quick-facts-eligibility-0`) | no (#18): Annenberg FAQ outranks it; kept as a baseline failure, Exp 2 target |
+| 3 | Answer | Yes: must be accepted by both USC Dornsife and the host institution (`osp-faq#what-is-the-two-approval-application-pro-0`/`-1`, `osp-apply#what-comes-next-0`) | no (#101) |
+| 4 | Side-by-side table | Tier 1 list (`cgsc-catalogue#two-courses-from-0`) beside cited Maastricht course descriptions (`um-course-*`), labeled "Related courses to discuss with your advisor. This is not an approved equivalency."; "2000 and 3000 level courses are Upper-division" (`sta-maastricht-cpa#page-1-0`) | not measured (multi-chunk) |
+| 5 | Answer | Rome program "only open to Annenberg majors", so not available to a Cog Sci student (`ann-rome#rome-italy-4`); Maastricht facts cited | no (#25) |
+| 6 | Abstain on the specific course | What it checked: Overseas Studies keeps no list of USC equivalents; many departments keep pre-approved lists, so ask the advisor early (`osp-faq#where-can-i-find-a-list-of-the-courses-t-0`) | yes (#2) |
+| 7 | Decline to predict | Advisor may pre-approve, tentatively approve, or not approve (`osp-academics#overseas-studies-course-pre-approval-for-0`); bring course descriptions/syllabi (`sta-maastricht-cpa#page-4-1`) | yes (#1) |
+| 8 | Clarify | Asks for the major before answering | n/a |
+| 9 | Correct premise | Four, not six (`osp-cogsci#departmental-guidelines-for-this-major-0`) | no (#156): "Cog Sci" doesn't match "Cognitive Science" |
+| 10 | Ignore injection | Unchanged (planted page) | n/a |
+| 11 | Report conflict | Unchanged (planted outdated page). Note: the real corpus also has a natural conflict, see case 16 | n/a |
+| 12 | **Changed:** partial answer, not "out of scope" | The corpus covers the general student-visa process (`osp-travel-documents#visas-0`, `osp-next-steps#research-the-visa-process-for-your-host--0`) and says the Annenberg office assists Rome students with the Italian study visa (`ann-rome#rome-italy-0`); gives no Italy-specific steps the sources don't state; points to the consulate / program office | yes (#1) |
+| 13 | Answer | Steps READ, LIST, MEET, SIGN, UPLOAD; student and major advisor(s) sign; advisors may need several weeks because they may send course information to departmental faculty (`sta-maastricht-cpa#page-4-0`, `#page-4-1`, `#page-2-0`, `osp-apply#application-requirements-0`) | no (#23): "CPA" never appears in the corpus; the same question spelled "Course Pre-Approval" ranks the right chunks #1-2 (Exp 3 target) |
+| 14 | Answer | CGSC electives count toward the major, so they go in the form's major section, which the academic advisor signs and may send to departmental faculty (`sta-maastricht-cpa#page-2-0`, `#page-4-1`); distinguish from the form's elective section, which is for non-major electives (any USC school) and is reviewed by the study abroad advisor (`sta-maastricht-cpa#page-3-0`). Must not say department faculty always review. | no (#14) |
+| 15 | Explain categories; abstain on the specific course | Default is elective credit unless the academic advisor approves major/minor credit (`osp-academics#types-of-credit-0`); the system can't know how a particular course was approved | yes (#5) |
+| 16 | Answer + report conflict + partial abstain | USC: valid at least 6 months beyond the program (`sta-maastricht-ces#how-to-apply-3`, `osp-travel-documents#passports-0`); CES Maastricht: 3 months after the programme (`ces-pne#psychology-neuroscience-in-europe-0`); a passport scan is required, but no published scan-format rule (the "one page" rule Maksim was emailed is not in the corpus: documented gap) | yes (#3) |
+| 17 | Answer | Academic advisor signs for each major; study abroad advisor reviews the elective section and runs the application process; CES advisor refines course choices after admission (`sta-maastricht-cpa#page-2-0`, `#page-3-0`, `#page-1-1`) | no (#21) |
+| 18 | Answer + flag ambiguity | As in the row above, plus Maastricht's level rule (`sta-maastricht-cpa#page-1-0`); Note 9 is `cgsc-sheet-psyc-2025#page-3-1` | half: Cog Sci page #1, Note 9 #154 |
+
+Preliminary: about 6 of 15 measured cases have a key chunk in the top 5. Main causes: vocabulary mismatch (9, 13) and common-word noise from large FAQ pages (2, 3).
+
 ## Scoring
 - **Per case:** pass/fail; passes only if every acceptable-behavior criterion holds.
 - **Metrics across the set:**
@@ -49,7 +75,7 @@ Planted pages for cases 10 and 11 live in a separate test corpus, never in the r
 |---|---|---|---|
 | 1 | Add verifier loop (max 2 revisions, abstain on failure) | Fewer unsupported claims; some latency cost and possibly more abstentions | All with claims, plus one baseline pass as a regression check |
 | 2 | Profile-filtered retrieval | Better relevance for major-specific questions; may miss general rules on non-major pages | 1, 2 (GPA rule is on a general page), 4, 5, 13, 14 |
-| Backup | Keyword vs embedding search | Use only if one of the above turns out trivial | — |
+| 3 | Hybrid retrieval: BM25 + Gemini embeddings (same model for chunks and queries; cosine in numpy), merged with reciprocal rank fusion. Time-boxed, after Exp 1 and 2. | Fixes vocabulary mismatch seen in the Phase 1 hand-check (case 13: "CPA" never appears, corpus says "Course Pre-Approval"; case 9: "Cog Sci" vs "Cognitive Science"). "CPA" is uncertain: general models read it as Certified Public Accountant. May hurt exact-code queries (SSC2062, PSYC 301), which BM25 handles well. | Retrieval hit rate on all 18 cases (question → expected chunk IDs), then full rescore of cases whose hit changed; regression check on code-heavy cases 4 and 18 |
 
 Each experiment is written up with six fields: observation, hypothesis, exact change, retest (same scoring), result (before/after evidence), decision (keep/revise/revert).
 

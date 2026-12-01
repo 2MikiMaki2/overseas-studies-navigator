@@ -3,7 +3,7 @@ id: um-course-PSY3382
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3382
 title: PSY3382 Psychedelic Medicine: The therapeutic Potential of mind-altering Substances
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:07+00:00
+fetched_at: 2026-11-30T23:09:27+00:00
 source_modified: 
 sha256: 9b61b2cf9d8197f231ba4cd453565e307309f3f1f6276321aec5b06c5415b93e
 ---

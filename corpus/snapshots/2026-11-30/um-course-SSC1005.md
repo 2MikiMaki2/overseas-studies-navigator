@@ -3,7 +3,7 @@ id: um-course-SSC1005
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC1005
 title: SSC1005 Introduction to Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:13+00:00
+fetched_at: 2026-11-30T23:09:32+00:00
 source_modified: 
 sha256: acc7df397bd00f0df6f88d0fcb3c482e4a87e1feb16520ffe66a578222f405b6
 ---

@@ -3,7 +3,7 @@ id: osp-next-steps
 url: https://dornsife.usc.edu/overseas-studies/next-steps-after-applying/
 title: Next Steps After Applying
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:30+00:00
+fetched_at: 2026-11-30T23:08:57+00:00
 source_modified: 2026-05-13T18:26:36Z
 sha256: 2f9863997f2ce2e592de5647a5cd52a8d7bf8fd11f1345dafb6f962d471c671f
 ---

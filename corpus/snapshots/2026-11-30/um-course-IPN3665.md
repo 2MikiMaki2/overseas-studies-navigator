@@ -3,7 +3,7 @@ id: um-course-IPN3665
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3665
 title: IPN3665 Psychopharmacology and Biopsychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:25+00:00
+fetched_at: 2026-11-30T23:09:43+00:00
 source_modified: 
 sha256: 4967b16b1029238fbce76d2d9ac65affef582067220fba57e7256922516ba737
 ---

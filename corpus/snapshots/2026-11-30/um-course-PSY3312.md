@@ -3,7 +3,7 @@ id: um-course-PSY3312
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3312
 title: PSY3312 Psychopharmacology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:55+00:00
+fetched_at: 2026-11-30T23:12:10+00:00
 source_modified: 
 sha256: 650707f0a62b0ec78bcf064458c76347d04048f77a0b38edb0e120a87f1b5607
 ---

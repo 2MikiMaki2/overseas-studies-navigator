@@ -3,7 +3,7 @@ id: um-course-SSC3019
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC3019
 title: SSC3019 Human Reasoning and Complex Cognition
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:42+00:00
+fetched_at: 2026-11-30T23:09:58+00:00
 source_modified: 
 sha256: f2acd72b4a30b86cf1b28e041cbbe577f9d5531487a7c2dd4d9831cb705ca10f
 ---

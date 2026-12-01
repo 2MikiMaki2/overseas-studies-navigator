@@ -3,7 +3,7 @@ id: ann-intl-faq
 url: https://annenberg.usc.edu/current-students/international-programs/faq-international-programs
 title: FAQ for International Programs | USC Annenberg School for Communication and Journalism
 category: program-rome
-fetched_at: 2026-11-30T22:44:34+00:00
+fetched_at: 2026-11-30T23:12:48+00:00
 source_modified: 
 sha256: 68919f1707fe9997cd03b31514f8bff1bcf2261d1fc320ec8948d5a8e227c360
 ---

@@ -3,7 +3,7 @@ id: osp-travel-documents
 url: https://dornsife.usc.edu/overseas-studies/travel-documents/
 title: Travel Documents
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:32+00:00
+fetched_at: 2026-11-30T23:08:58+00:00
 source_modified: 2023-03-30T20:27:43Z
 sha256: 087d4fea1cdc5bae9f9257d085a2b2cedf3d020253c698e8cd3cd091ad5a913c
 ---

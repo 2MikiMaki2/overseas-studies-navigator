@@ -3,7 +3,7 @@ id: um-course-SSC2004
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2004
 title: SSC2004 Clinical Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:44:11+00:00
+fetched_at: 2026-11-30T23:12:25+00:00
 source_modified: 
 sha256: ccaf193472a0c48518907d86662aab1263ec6997207ab2fe228960a4da022d15
 ---

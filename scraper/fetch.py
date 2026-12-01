@@ -53,8 +53,17 @@ def to_markdown(html, remove=(), unwrap_tables=False):
     """HTML -> markdown. `remove`: CSS selectors of junk to drop. `unwrap_tables`: for sites
     that lay out whole pages with tables (markdown table cells can't hold headings)."""
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "noscript", "img", "svg", "iframe", "form", "button"]):
+    for tag in soup(["script", "style", "noscript", "img", "svg", "iframe", "form"]):
         tag.decompose()
+    for button in soup("button"):
+        # Buttons are page controls ("Close", "Share"), except FAQ accordions, which keep each
+        # question in a button: make those headings so every answer stays with its question.
+        if "accordion-trigger" in button.get("class", []):
+            heading = soup.new_tag("h4")
+            heading.string = button.get_text(" ", strip=True)
+            button.replace_with(heading)
+        else:
+            button.decompose()
     for selector in remove:
         for tag in soup.select(selector):
             tag.decompose()
@@ -62,6 +71,7 @@ def to_markdown(html, remove=(), unwrap_tables=False):
         for tag in soup(["table", "thead", "tbody", "tfoot", "tr", "td", "th"]):
             tag.name = "div"
     md = markdownify(str(soup), heading_style="ATX")
+    md = re.sub(r"^[ \t]*[*+-][ \t]+(#{1,6}[ \t])", r"\1", md, flags=re.M)  # "* #### Q" -> "#### Q"
     return re.sub(r"\n{3,}", "\n\n", md).strip()
 
 

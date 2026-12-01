@@ -3,9 +3,9 @@ id: osp-apply
 url: https://dornsife.usc.edu/overseas-studies/apply/
 title: How to Apply
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:16+00:00
+fetched_at: 2026-11-30T23:08:49+00:00
 source_modified: 2026-09-28T16:14:39Z
-sha256: 97695a9589a4ceeca3c39160de1f6a1c4bf7dcff5c5b62f3966511138ebf135a
+sha256: b2116a6723eaecbde185000ab05067eb44f006c40bc18c1f47b3d3b16df9591a
 ---
 
 ## Spring 2027 Applications: Closed
@@ -32,7 +32,9 @@ Students must meet the eligibility requirements set by both the USC Dornsife Off
 
 Note: Overseas Studies will check student conduct records with the Office of Community Expectations (OCE), the Office of Academic Integrity (OAI), USC Housing and the Office of Civil Rights Compliance (OCRC) in determining eligibility to study abroad.
 
-* Students must allow ample time to complete the Overseas Studies application.
+#### Application Requirements
+
+  Students must allow ample time to complete the Overseas Studies application.
 
   All applications require:
 
@@ -51,7 +53,9 @@ Note: Overseas Studies will check student conduct records with the Office of Com
     - Students may also submit a receipt or confirmation showing payment for a new or renewed passport at the time that the Overseas Studies application is submitted.
 
   Additional requirements vary by program. Students should review the “*How to Apply*” tab on their specific program page.
-* The USC Overseas Studies application must be submitted by the USC Overseas Studies deadline.
+#### Deadlines
+
+  The USC Overseas Studies application must be submitted by the USC Overseas Studies deadline.
 
   Applications submitted after the deadline will not be accepted, regardless of the host institution’s deadline.
 
@@ -62,7 +66,9 @@ Note: Overseas Studies will check student conduct records with the Office of Com
   | Fall / Academic Year | Mid-December | Mid-February |
   | Pembroke Cambridge Summer Program | Early-October | Mid-December |
   | Students must **also** apply to the host institution by the host institution’s deadline (except USC Paris and USC Madrid). Note that some host institutions have rolling deadlines. | | |
-* Students may only apply to one Dornsife study abroad program unless the program is listed below as “more selective.”
+#### Apply to One Program ONLY
+
+  Students may only apply to one Dornsife study abroad program unless the program is listed below as “more selective.”
 
   A program may be listed as “more selective” for different reasons (e.g., space or enrollment limitations, higher GPA requirement, history of host institution using unlisted criteria, etc.)
 
@@ -80,7 +86,9 @@ Note: Overseas Studies will check student conduct records with the Office of Com
   + UK – King’s College London
 
   NOTE: *If an applicant is admitted to the selective program, the backup application must be withdrawn*.
-* Submitting your USC Overseas Studies Application is only the first step! Don’t forget to also submit your host institution application.
+#### What Comes Next?
+
+  Submitting your USC Overseas Studies Application is only the first step! Don’t forget to also submit your host institution application.
 
   [Click here to learn what comes after submitting your application.](https://dornsife.usc.edu/overseas-studies/next-steps-after-applying/)
 

@@ -3,7 +3,7 @@ id: cgsc-sheet-psyc-2025
 url: https://dornsife.usc.edu/psyc/wp-content/uploads/sites/81/2025/07/BA-CGSC-Effective-Fall-2025-Updated-07-2025.pdf
 title: cgsc-sheet-psyc-2025
 category: usc-cogsci
-fetched_at: 2026-11-30T22:40:52+00:00
+fetched_at: 2026-11-30T23:09:13+00:00
 source_modified: Wed, 09 Jul 2025 18:00:28 GMT
 sha256: c250b9c9e9f242f57eeb087691d2d298cd947e308ce68243393e3118f30afd39
 ---

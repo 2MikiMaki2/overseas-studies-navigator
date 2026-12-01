@@ -3,7 +3,7 @@ id: osp-accepted
 url: https://dornsife.usc.edu/overseas-studies/accepted/
 title: Accepted Students
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:34+00:00
+fetched_at: 2026-11-30T23:08:59+00:00
 source_modified: 2026-10-28T16:46:45Z
 sha256: 174750f54f8907722ce077353401820d37e12ffc7324111ba8d8f71edfc2e613
 ---

@@ -3,7 +3,7 @@ id: osp-eligibility
 url: https://dornsife.usc.edu/overseas-studies/eligibility/
 title: Eligibility
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:22+00:00
+fetched_at: 2026-11-30T23:08:52+00:00
 source_modified: 2026-08-25T20:07:03Z
 sha256: 828f8e398db76c0003c2b352028262972a7a450fccab617012697d3d85b2c1d5
 ---

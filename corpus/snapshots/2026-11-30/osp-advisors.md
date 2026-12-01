@@ -3,7 +3,7 @@ id: osp-advisors
 url: https://dornsife.usc.edu/overseas-studies/study-abroad-advisors/
 title: Meet Our Staff
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:23+00:00
+fetched_at: 2026-11-30T23:08:53+00:00
 source_modified: 2026-09-08T16:25:42Z
 sha256: c5e857fc1961ed2327dd6dfdacde452c147d8d11a39dcaaf3ef13304faa0a0dd
 ---

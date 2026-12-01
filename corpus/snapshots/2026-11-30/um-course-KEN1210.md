@@ -3,7 +3,7 @@ id: um-course-KEN1210
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/KEN1210
 title: KEN1210 Computational and Cognitive Neuroscience
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:33+00:00
+fetched_at: 2026-11-30T23:11:48+00:00
 source_modified: 
 sha256: bdbe20d0ccd1b73d99ec2208cdfa3a8fa49dbe285a35893d7fd8258195b6c77a
 ---

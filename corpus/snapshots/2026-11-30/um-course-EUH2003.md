@@ -3,7 +3,7 @@ id: um-course-EUH2003
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EUH2003
 title: EUH2003 Social Psychology and Health
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:27+00:00
+fetched_at: 2026-11-30T23:10:42+00:00
 source_modified: 
 sha256: 57a0136a1d51b6344d9e7b4ef55e1e1b28825f8d275143f89533ca0816670b7c
 ---

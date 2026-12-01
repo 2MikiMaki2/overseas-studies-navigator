@@ -3,7 +3,7 @@ id: ces-how-to-apply
 url: https://cessemester.dreamapply.com/news/new/2-apply
 title: How to apply - Center for European Studies, Maastricht University
 category: program-maastricht
-fetched_at: 2026-11-30T22:40:58+00:00
+fetched_at: 2026-11-30T23:09:19+00:00
 source_modified: 
 sha256: 4b9638916cc68f521419b4fde78518ecd2938d49b83521167b81c610a41701c0
 ---

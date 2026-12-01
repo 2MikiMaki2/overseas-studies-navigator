@@ -3,7 +3,7 @@ id: usc-catalogue-registration
 url: https://catalogue.usc.edu/content.php?catoid=22&navoid=9131
 title: Registration - University of Southern California
 category: usc-catalogue
-fetched_at: 2026-11-30T22:40:46+00:00
+fetched_at: 2026-11-30T23:09:08+00:00
 source_modified: 
 sha256: 60feee34c10a8448674a608d36cb3391b43f3b73d7adffb0c314ac888208113f
 ---

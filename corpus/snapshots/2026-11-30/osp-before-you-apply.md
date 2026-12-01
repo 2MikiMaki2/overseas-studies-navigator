@@ -3,7 +3,7 @@ id: osp-before-you-apply
 url: https://dornsife.usc.edu/overseas-studies/goals-of-study-abroad/
 title: Before You Apply
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:25+00:00
+fetched_at: 2026-11-30T23:08:54+00:00
 source_modified: 2026-06-17T22:38:05Z
 sha256: 3e2b221a8e5913b45d40bd0eceb6bd3870e80fb529ee6ae799a3e361903662d1
 ---

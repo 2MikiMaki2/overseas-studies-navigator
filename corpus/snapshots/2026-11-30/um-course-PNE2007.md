@@ -3,7 +3,7 @@ id: um-course-PNE2007
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PNE2007
 title: PNE2007 Developmental Cognitive Neuroscience
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:01+00:00
+fetched_at: 2026-11-30T23:09:22+00:00
 source_modified: 
 sha256: 126c6a424ce6241bb0f565b90a3ab49097c1a25887235a1697dd013eb14cc0d0
 ---

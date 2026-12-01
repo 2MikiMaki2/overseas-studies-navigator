@@ -3,7 +3,7 @@ id: um-course-PSY3375
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3375
 title: PSY3375 Neuropsychology and Law
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:44:22+00:00
+fetched_at: 2026-11-30T23:12:36+00:00
 source_modified: 
 sha256: 828f0fd7a9e3ca93950e34c72f5ea30f6a969dfad277ca744fa900f5aa0687a8
 ---

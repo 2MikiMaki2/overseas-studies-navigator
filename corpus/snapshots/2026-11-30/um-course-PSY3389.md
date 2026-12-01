@@ -3,7 +3,7 @@ id: um-course-PSY3389
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3389
 title: PSY3389 Applied Social Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:15+00:00
+fetched_at: 2026-11-30T23:10:31+00:00
 source_modified: 
 sha256: e0f197e218b4417e1d26bd106fe6ed366cbf8dc994d1d59f0ec5d18f38961f8f
 ---

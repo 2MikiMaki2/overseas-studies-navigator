@@ -3,7 +3,7 @@ id: um-course-PSY3332
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3332
 title: PSY3332 Social Neuroscience
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:33+00:00
+fetched_at: 2026-11-30T23:10:48+00:00
 source_modified: 
 sha256: 771a021de51acaa7558c4a4473daaa759444eb49a5c497e87e915f00001b6265
 ---

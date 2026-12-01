@@ -3,7 +3,7 @@ id: um-course-PSY3359
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3359
 title: PSY3359 Child Neuropsychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:44+00:00
+fetched_at: 2026-11-30T23:11:59+00:00
 source_modified: 
 sha256: 08fb3a91b320553d41660f24e882d2b0c3bbef299e840e92588a033c3fac5c3e
 ---

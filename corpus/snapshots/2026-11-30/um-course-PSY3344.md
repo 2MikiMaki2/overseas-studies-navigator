@@ -3,7 +3,7 @@ id: um-course-PSY3344
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3344
 title: PSY3344 Work and Organisational Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:59+00:00
+fetched_at: 2026-11-30T23:10:14+00:00
 source_modified: 
 sha256: 7bcca8bd3c3154ddeeaf57f57562ae0b4236e9be0edc8e54caad50b2e327076c
 ---

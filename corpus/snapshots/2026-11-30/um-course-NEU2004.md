@@ -3,7 +3,7 @@ id: um-course-NEU2004
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/NEU2004
 title: NEU2004 Neural Circuits and Dynamics
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:10+00:00
+fetched_at: 2026-11-30T23:11:25+00:00
 source_modified: 
 sha256: 7601c125121515038f70e590ea642ac5effc16ccfa3f345722fd067a38f6f88b
 ---

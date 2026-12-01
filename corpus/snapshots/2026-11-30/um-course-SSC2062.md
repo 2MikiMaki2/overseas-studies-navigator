@@ -3,7 +3,7 @@ id: um-course-SSC2062
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2062
 title: SSC2062 Foundations of Cognitive Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:31+00:00
+fetched_at: 2026-11-30T23:09:48+00:00
 source_modified: 
 sha256: 8caf6838d61b726e4b1007130f2263d9f46bbabe5a01c7201bd2f6642b73686b
 ---

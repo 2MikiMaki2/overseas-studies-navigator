@@ -3,7 +3,7 @@ id: um-course-SSC2050
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2050
 title: SSC2050 Psychology and Law
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:44:27+00:00
+fetched_at: 2026-11-30T23:12:41+00:00
 source_modified: 
 sha256: bf4e4763177d6d00cccb4e8c1b3147d8dd8390cf60f07510ffeafce8b4f44acc
 ---

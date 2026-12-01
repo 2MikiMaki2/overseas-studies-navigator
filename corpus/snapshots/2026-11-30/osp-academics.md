@@ -3,7 +3,7 @@ id: osp-academics
 url: https://dornsife.usc.edu/overseas-studies/academics/
 title: Academics
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:18+00:00
+fetched_at: 2026-11-30T23:08:50+00:00
 source_modified: 2023-12-15T17:28:46Z
 sha256: cd4947a1d9abbb6f341bb891319dd9064901b14504704bab066f8622141fa67c
 ---

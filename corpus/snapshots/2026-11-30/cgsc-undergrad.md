@@ -3,7 +3,7 @@ id: cgsc-undergrad
 url: https://dornsife.usc.edu/cognitive-science/undergraduate-studies/
 title: Undergraduate Studies
 category: usc-cogsci
-fetched_at: 2026-11-30T22:40:37+00:00
+fetched_at: 2026-11-30T23:09:02+00:00
 source_modified: 2024-09-10T20:08:28Z
 sha256: 3d8ea40bdd48eea35248d00476fed726773791a1d55fd07da726124d192ef32e
 ---

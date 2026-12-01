@@ -3,7 +3,7 @@ id: um-course-PSY3343
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3343
 title: PSY3343 Forensic and Legal Psychology in a Nutshell
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:44:16+00:00
+fetched_at: 2026-11-30T23:12:31+00:00
 source_modified: 
 sha256: 68235dc68e577def8f4916ee7baa53f8ef36c1c66ed5feb7e3ea5766c07f5cfa
 ---

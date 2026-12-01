@@ -3,7 +3,7 @@ id: um-course-PSY3339
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3339
 title: PSY3339 Group Dynamics
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:10+00:00
+fetched_at: 2026-11-30T23:10:25+00:00
 source_modified: 
 sha256: 65b7269d2538b62ebc9ff228fe903379a962d5c577b3474d596bda13ea38eb60
 ---

@@ -3,7 +3,7 @@ id: um-course-PSY3357
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3357
 title: PSY3357 Political Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:38+00:00
+fetched_at: 2026-11-30T23:10:53+00:00
 source_modified: 
 sha256: 358a5ae9bdbab44a2706d1e445d465b4d80cfd02b26600cfa0e3bf95f8a6bf44
 ---

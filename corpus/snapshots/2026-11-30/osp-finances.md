@@ -3,7 +3,7 @@ id: osp-finances
 url: https://dornsife.usc.edu/overseas-studies/finances-cost-aid-scholarships/
 title: Finances – Cost, Aid, Scholarships
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:27+00:00
+fetched_at: 2026-11-30T23:08:55+00:00
 source_modified: 2026-11-09T17:06:19Z
 sha256: 7dfc90c1f8369d2207be0b52361880b4af61e7c20f5e6e5aea53255eb07441ba
 ---

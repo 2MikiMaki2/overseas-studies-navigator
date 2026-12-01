@@ -3,7 +3,7 @@ id: osp-advisor-resources
 url: https://dornsife.usc.edu/overseas-studies/resources-for-academic-advisors/
 title: Resources for Academic Advisors
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:36+00:00
+fetched_at: 2026-11-30T23:09:00+00:00
 source_modified: 2026-02-03T18:24:03Z
 sha256: 657f81f3acc2e86f7b0311b5e5cf595d57ea6a5f7768531c35cd690ede924038
 ---

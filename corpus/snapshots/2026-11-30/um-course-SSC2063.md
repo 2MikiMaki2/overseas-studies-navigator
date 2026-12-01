@@ -3,7 +3,7 @@ id: um-course-SSC2063
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2063
 title: SSC2063 The Psychology of Individual Differences: Personality and Intelligence
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:48+00:00
+fetched_at: 2026-11-30T23:10:04+00:00
 source_modified: 
 sha256: 5d03c0b25bad8a8ecce3aa4202cf2405983e32552a28cfcd8896ed0829965887
 ---

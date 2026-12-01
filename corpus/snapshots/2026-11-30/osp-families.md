@@ -3,7 +3,7 @@ id: osp-families
 url: https://dornsife.usc.edu/overseas-studies/information-for-families/
 title: Information for Families
 category: usc-overseas-studies
-fetched_at: 2026-11-30T22:40:29+00:00
+fetched_at: 2026-11-30T23:08:56+00:00
 source_modified: 2025-06-10T19:12:13Z
 sha256: 49f61eb238ff4c2a0ae0d5d32784d70806bd50b2c86d2c9d4ba0dc97b9d612f3
 ---

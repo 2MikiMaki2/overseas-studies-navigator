@@ -3,7 +3,7 @@ id: um-course-EBC2032
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EBC2032
 title: EBC2032 Managing Learning and Development at Work
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:37+00:00
+fetched_at: 2026-11-30T23:09:53+00:00
 source_modified: 
 sha256: 3977f2e68fe29d34d43ce7c5374339c885cda0f8bdc8b1b614647bbdbccbf274
 ---

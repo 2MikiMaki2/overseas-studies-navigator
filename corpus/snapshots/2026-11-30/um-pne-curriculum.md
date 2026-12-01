@@ -3,7 +3,7 @@ id: um-pne-curriculum
 url: https://www.maastrichtuniversity.nl/psychology-neuroscience-europe-courses-and-curriculum
 title: Psychology & Neuroscience in Europe: courses and curriculum - Maastricht University
 category: program-maastricht
-fetched_at: 2026-11-30T22:40:59+00:00
+fetched_at: 2026-11-30T23:09:20+00:00
 source_modified: 
 sha256: 86bd16bda4887959ed64459c2d31731e62af3b32630036bb4e4f55fbaa9a4ab4
 ---

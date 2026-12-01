@@ -3,7 +3,7 @@ id: um-course-SSC2006
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/SSC2006
 title: SSC2006 Developmental Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:50+00:00
+fetched_at: 2026-11-30T23:12:04+00:00
 source_modified: 
 sha256: f1ee6c42dabe610f03955fa435b94432c766e0d5cf46f0a7a9533e0400cebc8f
 ---

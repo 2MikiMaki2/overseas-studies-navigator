@@ -5,7 +5,7 @@ Source of truth for what the product is and why. Update the **Decisions log** at
 ## Product
 A web app that answers USC students' study-abroad questions (eligibility, the Course Pre-Approval (CPA) process, advisor roles, host-school requirements, possibly related courses) using only cited, dated passages from USC and host-school pages. It verifies every citation before answering and abstains clearly when the information isn't published.
 
-**User:** USC sophomores/juniors going abroad through Dornsife Overseas Studies. MVP: Cognitive Science majors; host programs Maastricht and Rome.
+**User:** USC sophomores/juniors going abroad through Dornsife Overseas Studies. Design is major-agnostic; the MVP corpus covers Cognitive Science, Maastricht CES (Psychology & Neuroscience in Europe track) and USC Annenberg Rome Spring (open only to Annenberg majors).
 
 ## Non-negotiable principles
 - **Never guess.** Only state what a cited source says.
@@ -56,3 +56,13 @@ Newest last. Format: date · decision · reason.
 - 2026-11-27 · Repo `overseas-studies-navigator`; UI Streamlit · fast, all-Python.
 - 2026-11-27 · Baseline = no verifier, unfiltered retrieval · both are the planned experiments; the capstone requires a saved baseline first.
 - 2026-11-27 · Check the Agent SDK result's error flag and content, never `subtype` alone · an auth failure still reported `subtype="success"`.
+- 2026-11-29 · Own pipeline, not Dify · retrieval must be inspectable for run reconstruction (the class bans tools that hide retrieved chunks); the Pro-plan generator can't plug into Dify; dated, hashed snapshots are our evidence; the hard part (fetching heterogeneous sites) is the same either way.
+- 2026-11-29 · Major-agnostic design, MVP corpus only (Cog Sci) · scraping and hand-checking every major's pages isn't feasible by Dec 9; matches the proposal's "start with Cog Sci".
+- 2026-11-29 · Maastricht = CES semester, Psychology & Neuroscience in Europe track; Rome = USC Annenberg Rome Spring · Maksim's actual program and a friend's; Rome becomes a cited eligibility "no" for Cog Sci.
+- 2026-11-29 · Dated snapshot folders (`corpus/snapshots/<date>/`), not overwrite + git history · explicit, and keeps git for code history.
+- 2026-11-29 · One fetch method per kind of site: WordPress JSON (Dornsife), Terra Dotta JSON (studenttravelabroad), HTML, PDF, headless browser (Playwright) for JavaScript-only pages (Maastricht course catalogue) and the USC Catalogue (bot challenge returns an empty HTTP 202 to plain requests).
+- 2026-11-29 · Dropped the Dornsife advising four-year-plan PDF · text extraction scrambles its grid (the RAG lecture's warning about tables in PDFs) and could imply ordering rules it never states.
+- 2026-11-29 · Maastricht courses listed explicitly (38: 3 core + Psych & Neuro major list; 400+ general electives skipped) · known limitation: a newly added course won't be detected without re-listing.
+- 2026-11-30 · Chunking per the RAG lecture: split at headings (chunk keeps its heading path), tiny sections folded into a neighbour, long sections split by paragraph/line at 1,500 chars with ~15% overlap; IDs `<source>#<heading-slug>-<n>` · size and overlap are starting guesses, to be tuned by retrieval hit rate.
+- 2026-11-30 · Baseline retrieval = BM25, keeping the observed failures (case 2 GPA; cases 9 and 13 vocabulary mismatch) · they are evidence; Exp 2 (profile filter) targets case 2, new Exp 3 (hybrid BM25 + embeddings) targets 9 and 13.
+- 2026-11-30 · Course-level claims must cite the catalogue, not the model's own knowledge · the coding assistant itself misread "upper-division" vs Tier 1; became test case 18.

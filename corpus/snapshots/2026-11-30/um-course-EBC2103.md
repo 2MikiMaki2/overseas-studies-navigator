@@ -3,7 +3,7 @@ id: um-course-EBC2103
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/EBC2103
 title: EBC2103 Economic Psychology
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:41:54+00:00
+fetched_at: 2026-11-30T23:10:09+00:00
 source_modified: 
 sha256: 6bffae21c4b9c687d6caa95bbebcaabe2b7f441f5f7a293cfa688fee3cc1bcd8
 ---

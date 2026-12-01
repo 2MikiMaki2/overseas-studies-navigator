@@ -3,7 +3,7 @@ id: um-course-IPN3681
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/IPN3681
 title: IPN3681 Storing Experiences, Predicting Perception
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:43:22+00:00
+fetched_at: 2026-11-30T23:11:36+00:00
 source_modified: 
 sha256: d8b6fc71311d1623bf15c4ca51a58e9d1ea58bc33eca44da0ee7f18740881a63
 ---

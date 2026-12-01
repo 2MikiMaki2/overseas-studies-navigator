@@ -3,7 +3,7 @@ id: um-course-PSY3384
 url: https://courserepository.maastrichtuniversity.nl/p/module/EN/CES__PNE/PSY3384
 title: PSY3384 Aggression
 category: program-maastricht-course
-fetched_at: 2026-11-30T22:42:49+00:00
+fetched_at: 2026-11-30T23:11:04+00:00
 source_modified: 
 sha256: a2c278993afbc7efa4ed01590df495368239af02f290d0a5f747cc0fbc36471a
 ---
