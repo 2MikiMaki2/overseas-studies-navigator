@@ -80,7 +80,9 @@ Preliminary: about 6 of 15 measured cases have a key chunk in the top 5. Main ca
 Each experiment is written up with six fields: observation, hypothesis, exact change, retest (same scoring), result (before/after evidence), decision (keep/revise/revert).
 
 ## Trace log schema (one JSON file per run, in `traces/`)
-run ID, timestamp, corpus snapshot date, model versions, config flags (verifier on/off, filter on/off), profile, question, retrieved chunk IDs + scores, generator raw output, per-claim verifier results (pass/fail + reason), revision count, final outcome (answer | abstain | verifier_unavailable), token counts.
+Implemented in `navigator/pipeline.py` (baseline, Phase 2). Fields: `run_id` (UTC timestamp + random suffix), `timestamp`, `git_commit` + `git_dirty`, `snapshot`, `config` (`k`, `retrieval`, `profile_filter`, `verifier`, `model_requested`, `prompt_version`), `model_reported` (list), `profile`, `question`, `retrieved` (rank, chunk_id, score), `prompt` (full `system` and `user` text), `raw_output`, `parsed` (or null), `validation_error`, `generator_error`, `verifier` (null in baseline; per-claim pass/fail + reason from Exp 1), `revisions`, `outcome`, `gaps`, `usage`, `cost_usd` (API-equivalent, not billed on Pro), `duration_ms`.
+Outcome: `answer | abstain | clarify | decline | invalid_output | generator_error` (Exp 1 adds `verifier_unavailable`).
+The full prompt is mandatory: run reconstruction must work from the trace file alone.
 
 ## Results
 
