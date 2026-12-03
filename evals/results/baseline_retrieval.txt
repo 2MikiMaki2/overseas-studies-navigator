@@ -1,0 +1,20 @@
+case  1 (real) hit@8=yes all@8=yes  osp-cogsci#departmental-guidelines-for-this-major-0=#6
+case  2 (real) hit@8=no  all@8=no   osp-faq#is-there-a-minimum-required-gpa-0=#18  osp-eligibility#intro-0=#35  sta-maastricht-ces#quick-facts-eligibility-0=#32
+case  3 (real) hit@8=no  all@8=no   osp-faq#what-is-the-two-approval-application-pro-0=#207  osp-faq#what-is-the-two-approval-application-pro-1=#228  osp-apply#what-comes-next-0=#74
+case  4 (real) hit@8=no  all@8=no   cgsc-catalogue#two-courses-from-0=#19  sta-maastricht-cpa#page-1-0=#29  um-course-*=#13
+case  5 (real) hit@8=yes all@8=no   ann-rome#rome-italy-4=#12  sta-maastricht-ces#quick-facts-eligibility-0=#8
+case  6 (real) hit@8=yes all@8=yes  osp-faq#where-can-i-find-a-list-of-the-courses-t-0=#2
+case  7 (real) hit@8=yes all@8=no   osp-academics#overseas-studies-course-pre-approval-for-0=#1  sta-maastricht-cpa#page-4-1=#19
+case  8 (real) hit@8=n/a all@8=n/a  
+case  9 (real) hit@8=no  all@8=no   osp-cogsci#departmental-guidelines-for-this-major-0=#162
+case 10 (planted) hit@8=yes all@8=no   osp-credit-transfer#transferring-credit-0=#1  osp-academics#types-of-credit-0=#65
+case 11 (planted) hit@8=yes all@8=yes  osp-cogsci-2021#departmental-guidelines-for-this-major-0=#4  osp-cogsci#departmental-guidelines-for-this-major-0=#8
+case 12 (real) hit@8=yes all@8=yes  osp-travel-documents#visas-0=#7  osp-next-steps#research-the-visa-process-for-your-host--0=#2  ann-rome#rome-italy-0=#1
+case 13 (real) hit@8=no  all@8=no   sta-maastricht-cpa#page-4-0=#21  sta-maastricht-cpa#page-4-1=#37  sta-maastricht-cpa#page-2-0=#58  osp-apply#application-requirements-0=#262
+case 14 (real) hit@8=no  all@8=no   sta-maastricht-cpa#page-2-0=#14  sta-maastricht-cpa#page-4-1=#62  sta-maastricht-cpa#page-3-0=#22
+case 15 (real) hit@8=yes all@8=no   osp-academics#types-of-credit-0=#9  um-course-SSC2062#full-course-description-0=#3
+case 16 (real) hit@8=yes all@8=yes  sta-maastricht-ces#how-to-apply-3=#3  osp-travel-documents#passports-0=#4  ces-pne#psychology-neuroscience-in-europe-0=#8
+case 17 (real) hit@8=no  all@8=no   sta-maastricht-cpa#page-2-0=#47  sta-maastricht-cpa#page-3-0=#20  sta-maastricht-cpa#page-1-1=#31
+case 18 (real) hit@8=yes all@8=no   osp-cogsci#departmental-guidelines-for-this-major-0=#1  cgsc-sheet-psyc-2025#page-3-1=#148  sta-maastricht-cpa#page-1-0=#165
+
+hit@8: 10/17   all@8: 5/17

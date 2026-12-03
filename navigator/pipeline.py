@@ -30,9 +30,10 @@ def get_retriever(snapshot=None):
     return _retriever[snapshot]
 
 
-def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES):
-    """Returns (trace dict, trace path). `generate` is injectable so tests can run without the model."""
-    ret = get_retriever(snapshot)
+def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None):
+    """Returns (trace dict, trace path). `generate` is injectable so tests can run without the model;
+    `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus)."""
+    ret = retriever or get_retriever(snapshot)
     snapshot = ret.chunks[0]["snapshot"]
     ranked = ret.search(question, k=k)  # query = the question only; the profile is NOT used for retrieval
     system = prompts.SYSTEM_PROMPT

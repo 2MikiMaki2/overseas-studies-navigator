@@ -1,0 +1,98 @@
+"""Run the eval set as a Braintrust experiment. Each case runs through the real pipeline (Pro-plan Claude,
+locally), then the code scorers and Gemini judges score it. Every run is also appended to a local JSONL file,
+the permanent record (Braintrust keeps data 14 days).
+
+    python -m evals.run_eval --name baseline-v1 --trials 3      # full experiment
+    python -m evals.run_eval --name smoke --cases 7 10 --trials 1  # quick check
+    python -m evals.run_eval ... --local                       # don't send to Braintrust
+"""
+import argparse
+import json
+from pathlib import Path
+
+from braintrust import Eval, init_dataset
+from dotenv import load_dotenv
+
+from evals import judges
+from evals.corpus import chunk_lookup
+from evals.harness import evaluate, load_cases, run_case
+from navigator import generator, pipeline, prompts
+
+PROJECT = "overseas-studies-navigator"
+RESULTS = Path(__file__).resolve().parent / "results"
+SCORES = ["case_pass", "status_ok", "citations_valid", "claims_supported", "no_unsupported",
+          "no_asserted_equivalency", "rubric_pass", "equivalency_regex", "retrieval_hit", "retrieval_all"]
+
+
+def to_row(case):
+    return dict(id=str(case["id"]),
+                input={"case_id": case["id"], "question": case["question"], "profile": case["profile_data"],
+                       "corpus": case["corpus"]},
+                expected={"accepted_status": case["accepted_status"], "criteria": case["criteria"],
+                          "key_chunks": case["key_chunks"]},
+                metadata={"type": case["type"]})
+
+
+def make_scorer(name):
+    def scorer(output, **_):
+        return output["evaluation"]["scores"].get(name)  # None = not applicable / unscored: Braintrust skips it
+    scorer.__name__ = name
+    return scorer
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--name", required=True, help="experiment name, e.g. baseline-v1")
+    ap.add_argument("--trials", type=int, default=3)
+    ap.add_argument("--cases", type=int, nargs="*", help="case IDs (default: all)")
+    ap.add_argument("--local", action="store_true", help="don't send logs to Braintrust")
+    args = ap.parse_args()
+
+    load_dotenv()
+    cases = {c["id"]: c for c in load_cases() if not args.cases or c["id"] in args.cases}
+    chunks = chunk_lookup()
+    out_file = RESULTS / f"{args.name}.jsonl"
+    RESULTS.mkdir(exist_ok=True)
+
+    if args.local:
+        data = [to_row(c) for c in cases.values()]
+    else:
+        data = init_dataset(project=PROJECT, name="cases-v1")
+        for c in cases.values():
+            data.insert(**to_row(c))  # same id = update in place
+        data.flush()
+
+    def task(input, hooks):
+        case = cases[input["case_id"]]
+        trace, path = run_case(case)
+        evaluation = evaluate(case, trace, chunks)
+        record = {"experiment": args.name, "case_id": case["id"], "trace_file": str(path.relative_to(pipeline.ROOT)),
+                  "outcome": trace["outcome"], "cost_usd": trace["cost_usd"], "duration_ms": trace["duration_ms"],
+                  **evaluation}
+        with open(out_file, "a") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        hooks.metadata.update(trace_file=record["trace_file"], outcome=trace["outcome"], cost_usd=trace["cost_usd"],
+                              duration_ms=trace["duration_ms"], details=evaluation["details"],
+                              judge_errors=evaluation["judge_errors"])
+        return {"outcome": trace["outcome"], "response": trace["parsed"], "evaluation": evaluation}
+
+    commit, dirty = pipeline.git_state()
+    Eval(
+        PROJECT,
+        experiment_name=args.name,
+        data=data,
+        task=task,
+        scores=[make_scorer(s) for s in SCORES],
+        trial_count=args.trials,
+        max_concurrency=1,  # one Claude call at a time on the Pro plan
+        metadata={"git_commit": commit, "git_dirty": dirty, "generator_model": generator.MODEL,
+                  "prompt_version": prompts.PROMPT_VERSION, "k": pipeline.K, "retrieval": "bm25",
+                  "profile_filter": False, "verifier": False,
+                  "judge_model": judges.MODEL, "judge_version": judges.JUDGE_VERSION},
+        no_send_logs=args.local,
+    )
+    print(f"local record: {out_file}")
+
+
+if __name__ == "__main__":
+    main()
