@@ -5,9 +5,11 @@ the permanent record (Braintrust keeps data 14 days).
     python -m evals.run_eval --name baseline-v1 --trials 3      # full experiment
     python -m evals.run_eval --name smoke --cases 7 10 --trials 1  # quick check
     python -m evals.run_eval ... --local                       # don't send to Braintrust
+    python -m evals.run_eval --name baseline-v1 --cases 4 --trials 1 --append  # re-run unscored trials into it
 """
 import argparse
 import json
+import threading
 from pathlib import Path
 
 from braintrust import Eval, init_dataset
@@ -46,6 +48,8 @@ def main():
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--cases", type=int, nargs="*", help="case IDs (default: all)")
     ap.add_argument("--local", action="store_true", help="don't send logs to Braintrust")
+    ap.add_argument("--append", action="store_true", help="add runs to the existing experiment of this name")
+    ap.add_argument("--concurrency", type=int, default=3, help="trials running at once (1 = sequential)")
     args = ap.parse_args()
 
     load_dotenv()
@@ -53,6 +57,7 @@ def main():
     chunks = chunk_lookup()
     out_file = RESULTS / f"{args.name}.jsonl"
     RESULTS.mkdir(exist_ok=True)
+    unscored, lock = [], threading.Lock()  # trials run in parallel threads: one writer at a time
 
     if args.local:
         data = [to_row(c) for c in cases.values()]
@@ -69,8 +74,11 @@ def main():
         record = {"experiment": args.name, "case_id": case["id"], "trace_file": str(path.relative_to(pipeline.ROOT)),
                   "outcome": trace["outcome"], "cost_usd": trace["cost_usd"], "duration_ms": trace["duration_ms"],
                   **evaluation}
-        with open(out_file, "a") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with lock:
+            if evaluation["scores"]["case_pass"] is None:
+                unscored.append(case["id"])
+            with open(out_file, "a") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
         hooks.metadata.update(trace_file=record["trace_file"], outcome=trace["outcome"], cost_usd=trace["cost_usd"],
                               duration_ms=trace["duration_ms"], details=evaluation["details"],
                               judge_errors=evaluation["judge_errors"])
@@ -84,14 +92,17 @@ def main():
         task=task,
         scores=[make_scorer(s) for s in SCORES],
         trial_count=args.trials,
-        max_concurrency=1,  # one Claude call at a time on the Pro plan
+        max_concurrency=args.concurrency,
         metadata={"git_commit": commit, "git_dirty": dirty, "generator_model": generator.MODEL,
                   "prompt_version": prompts.PROMPT_VERSION, "k": pipeline.K, "retrieval": "bm25",
-                  "profile_filter": False, "verifier": False,
+                  "profile_filter": False, "verifier": False, "concurrency": args.concurrency,
                   "judge_model": judges.MODEL, "judge_version": judges.JUDGE_VERSION},
         no_send_logs=args.local,
+        update=args.append,
     )
     print(f"local record: {out_file}")
+    if unscored:
+        print(f"UNSCORED (generator or judge error), re-run with --append: cases {sorted(unscored)}")
 
 
 if __name__ == "__main__":

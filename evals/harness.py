@@ -24,7 +24,11 @@ def run_case(case):
 
 
 def evaluate(case, trace, chunks):
-    """Code scores + judge scores for one run. Returns {scores, details, judges, judge_errors}."""
+    """Code scores + judge scores for one run. Returns {scores, details, judges, judge_errors}.
+    A generator_error (auth, usage limit, SDK failure) is infrastructure, not model behavior: unscored."""
+    if trace["outcome"] == "generator_error":
+        return {"scores": {"case_pass": None}, "details": {"unscored": f"generator_error: {trace['generator_error']}"},
+                "judges": {}, "judge_errors": []}
     scores, details = score_run(case, trace, chunks)
     judges, errs = {}, []
     parsed = trace["parsed"]
