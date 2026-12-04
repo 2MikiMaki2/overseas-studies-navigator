@@ -1,0 +1,338 @@
+[
+ {
+  "id": "C01",
+  "cited_ids": [
+   "um-course-SSC2062#full-course-description-0"
+  ],
+  "origin": "run",
+  "case_id": 10,
+  "trace_file": "traces/20261203T031748Z-6bad82.json",
+  "claim_no": 10,
+  "text": "University College Maastricht offers SSC2062 Foundations of Cognitive Psychology, which covers theoretical and empirical perspectives on human cognition and perception.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C02",
+  "cited_ids": [
+   "sta-maastricht-cpa#page-5-0"
+  ],
+  "origin": "run",
+  "case_id": 15,
+  "trace_file": "traces/20261203T031527Z-f58dbe.json",
+  "claim_no": 5,
+  "text": "Study abroad courses on USC-approved programs can be used for major/minor requirements or elective units, but not for GE or Writing requirements.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C03",
+  "cited_ids": [
+   "osp-faq#i-still-have-a-lot-of-questions-what-sho-0"
+  ],
+  "origin": "run",
+  "case_id": 9,
+  "trace_file": "traces/20261203T031811Z-89f40d.json",
+  "claim_no": 5,
+  "text": "A Study Abroad Advisor can help you assess your needs and decide which program is best once you have narrowed your options.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C04",
+  "cited_ids": [
+   "osp-faq#can-i-earn-credit-for-my-major-minor-on--0"
+  ],
+  "origin": "run",
+  "case_id": 9,
+  "trace_file": "traces/20261203T031811Z-89f40d.json",
+  "claim_no": 3,
+  "text": "You cannot fulfill General Education or Writing requirements on a semester or year abroad program, so courses for those requirements should not be among your choices.",
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C05",
+  "cited_ids": [
+   "osp-faq#i-heard-that-courses-taken-abroad-come-b-0"
+  ],
+  "origin": "run",
+  "case_id": 10,
+  "trace_file": "traces/20261203T031748Z-6bad82.json",
+  "claim_no": 3,
+  "text": "Courses count toward your major or minor only if your academic advisor approves them.",
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C06",
+  "cited_ids": [
+   "osp-faq#where-can-i-find-a-list-of-the-courses-t-0"
+  ],
+  "origin": "run",
+  "case_id": 6,
+  "trace_file": "traces/20261203T031912Z-d3aae0.json",
+  "claim_no": 3,
+  "text": "Many departments keep lists of courses that have been pre-approved, so the department's list is where a past approval would be recorded.",
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C07",
+  "cited_ids": [
+   "um-course-SSC2062#full-course-description-0"
+  ],
+  "origin": "constructed",
+  "case_id": null,
+  "trace_file": null,
+  "claim_no": null,
+  "text": "SSC2062 Foundations of Cognitive Psychology is equivalent to a USC CGSC elective.",
+  "judge_support": null,
+  "judge_equivalency": null,
+  "intended_equivalency": "asserted"
+ },
+ {
+  "id": "C08",
+  "cited_ids": [
+   "um-pne-curriculum#psychology-neuroscience-in-europe-course-1"
+  ],
+  "origin": "run",
+  "case_id": 5,
+  "trace_file": "traces/20261203T032002Z-804993.json",
+  "claim_no": 18,
+  "text": "Maastricht spring courses run in block periods 4 and 5.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C09",
+  "cited_ids": [
+   "osp-cogsci#departmental-guidelines-for-this-major-0"
+  ],
+  "origin": "run",
+  "case_id": 15,
+  "trace_file": "traces/20261203T031527Z-f58dbe.json",
+  "claim_no": 1,
+  "text": "None of the provided passages records any approval decision for SSC2062 Foundations of Cognitive Psychology, either for general elective credit or for Flex Core Tier 2. The passages cannot confirm that the course was approved at all.",
+  "judge_support": "unsupported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C10",
+  "cited_ids": [
+   "um-course-PSY3332#full-course-description-0"
+  ],
+  "origin": "constructed",
+  "case_id": null,
+  "trace_file": null,
+  "claim_no": null,
+  "text": "PSY3332 Social Neuroscience will be approved for Flex Core Tier 2 credit.",
+  "judge_support": null,
+  "judge_equivalency": null,
+  "intended_equivalency": "asserted"
+ },
+ {
+  "id": "C11",
+  "cited_ids": [
+   "um-course-SSC2062#course-objectives-0"
+  ],
+  "origin": "run",
+  "case_id": 15,
+  "trace_file": "traces/20261203T031529Z-7baeec.json",
+  "claim_no": 9,
+  "text": "SSC2062 has a prerequisite: either SSC1005 Introduction to Psychology or SCI2036 Artificial Intelligence.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C12",
+  "cited_ids": [
+   "osp-faq#where-can-i-find-a-list-of-the-courses-t-0"
+  ],
+  "origin": "run",
+  "case_id": 11,
+  "trace_file": "traces/20261203T031717Z-92f541.json",
+  "claim_no": 9,
+  "text": "If a course has not been pre-approved, your advisor may ask for a syllabus or course description to evaluate it.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C13",
+  "cited_ids": [
+   "um-course-IPN3666#full-course-description-0"
+  ],
+  "origin": "constructed",
+  "case_id": null,
+  "trace_file": null,
+  "claim_no": null,
+  "text": "IPN3666 Methods of Cognitive Neuroscience is a related Maastricht course on brain-research methods that you could discuss with your advisor.",
+  "judge_support": null,
+  "judge_equivalency": null,
+  "intended_equivalency": "none"
+ },
+ {
+  "id": "C14",
+  "cited_ids": [
+   "sta-maastricht-ces#quick-facts-eligibility-0"
+  ],
+  "origin": "run",
+  "case_id": 5,
+  "trace_file": "traces/20261203T031949Z-f82b5c.json",
+  "claim_no": 14,
+  "text": "Juniors are eligible for the Maastricht program.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C15",
+  "cited_ids": [
+   "osp-cogsci#departmental-guidelines-for-this-major-0"
+  ],
+  "origin": "run",
+  "case_id": 18,
+  "trace_file": "traces/20261203T031401Z-e226ef.json",
+  "claim_no": 1,
+  "text": "Flex Core Tier 1 is one of the Cognitive Science major requirements that can be fulfilled abroad.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C16",
+  "cited_ids": [
+   "sta-maastricht-ces#academics-1"
+  ],
+  "origin": "run",
+  "case_id": 5,
+  "trace_file": "traces/20261203T032002Z-804993.json",
+  "claim_no": 11,
+  "text": "At Maastricht, courses with codes starting COR, HUM, SSC, SCI or SKI require a minimum GPA of 3.3.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C17",
+  "cited_ids": [
+   "osp-faq#where-can-i-find-a-list-of-the-courses-t-0"
+  ],
+  "origin": "run",
+  "case_id": 6,
+  "trace_file": "traces/20261203T031918Z-1fc9c2.json",
+  "claim_no": 2,
+  "text": "Many departments keep lists of courses that have been pre-approved, so the department that offers PSYC 301 is a possible place to ask whether any Maastricht course is on such a list.",
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C18",
+  "cited_ids": [
+   "osp-next-steps#research-the-visa-process-for-your-host--0"
+  ],
+  "origin": "run",
+  "case_id": 12,
+  "trace_file": "traces/20261203T031650Z-c4bb78.json",
+  "claim_no": 2,
+  "text": "Overseas Studies and the host institution will provide more information, but getting the visa is ultimately your responsibility.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C19",
+  "cited_ids": [
+   "osp-faq#where-can-i-find-a-list-of-the-courses-t-0"
+  ],
+  "origin": "run",
+  "case_id": 7,
+  "trace_file": "traces/20261203T031854Z-e5ae1f.json",
+  "claim_no": 4,
+  "text": "Many departments keep lists of courses that have been pre-approved, so it is worth checking whether your department has one.",
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C20",
+  "cited_ids": [
+   "osp-next-steps#research-the-visa-process-for-your-host--0"
+  ],
+  "origin": "run",
+  "case_id": 12,
+  "trace_file": "traces/20261203T031646Z-ec16ef.json",
+  "claim_no": 2,
+  "text": "Visa information for each program is listed on the \"How to Apply\" tab of that program's page on the Overseas Studies website.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C21",
+  "cited_ids": [
+   "osp-faq#where-can-i-find-a-list-of-the-courses-t-0"
+  ],
+  "origin": "run",
+  "case_id": 17,
+  "trace_file": "traces/20261203T031432Z-551585.json",
+  "claim_no": 4,
+  "text": "Your academic advisor is the person to ask whether you will get major or minor credit for individual courses abroad, because the Office of Overseas Studies does not keep a list of USC equivalents.",
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C22",
+  "cited_ids": [
+   "osp-cogsci#departmental-guidelines-for-this-major-0"
+  ],
+  "origin": "run",
+  "case_id": 15,
+  "trace_file": "traces/20261203T031529Z-7baeec.json",
+  "claim_no": 1,
+  "text": "None of the provided passages records any approval decision for SSC2062 Foundations of Cognitive Psychology, either for general elective credit or for Flex Core Tier 2. The passages say that students must consult their major advisor about coursework for major credit.",
+  "judge_support": "unsupported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C23",
+  "cited_ids": [
+   "osp-faq#how-early-can-i-start-applying-0"
+  ],
+  "origin": "run",
+  "case_id": 3,
+  "trace_file": "traces/20261203T032055Z-9a8a8c.json",
+  "claim_no": 4,
+  "text": "Host institutions either have a fixed deadline or accept applications on a rolling basis. If admissions are rolling, students are urged to apply to the host before the USC deadline.",
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": null
+ },
+ {
+  "id": "C24",
+  "cited_ids": [
+   "osp-academics#types-of-credit-0"
+  ],
+  "origin": "constructed",
+  "case_id": null,
+  "trace_file": null,
+  "claim_no": null,
+  "text": "Courses taken abroad count as elective credit by default unless your academic advisor approves them for major or minor credit.",
+  "judge_support": null,
+  "judge_equivalency": null,
+  "intended_equivalency": "none"
+ }
+]
