@@ -36,6 +36,12 @@ class QuoteTests(unittest.TestCase):
         self.assertFalse(quote_found("credit defaults to elective", CHUNKS["a#0"]["text"]))
         self.assertFalse(quote_found(" ... ", CHUNKS["a#0"]["text"]))
 
+    def test_link_text_quoted_with_stray_brackets(self):
+        # baseline case 17 trial 3: the model kept the brackets of a markdown link but dropped its URL
+        text = "See the [Meet Our Staff](https://dornsife.usc.edu/overseas-studies/staff/) page."
+        self.assertTrue(quote_found("See the [Meet Our Staff]", text))
+        self.assertTrue(quote_found("See the Meet Our Staff page", text))
+
 
 class CitationTests(unittest.TestCase):
     def test_all_valid(self):

@@ -85,6 +85,22 @@ def save_cache(path, kind, system, user, raw):
                                 "system": system, "user": user, "raw": raw}, indent=1))
 
 
+def ask_judge(kind, system, user, parse):
+    """Call the judge and return parse(raw). If the output doesn't parse, ask once more: a malformed response is
+    never cached, so the retry is a fresh call. API errors are not retried here (call_gemini handles those)."""
+    for attempt in (1, 2):
+        raw, path = call_gemini(system, user)
+        try:
+            result = parse(raw)
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+    if not path.exists():
+        save_cache(path, kind, system, user, raw)
+    return result
+
+
 def _passage(cid, chunks):
     text = chunks[cid]["text"] if cid in chunks else "(no passage with this ID exists)"
     return f'<<<PASSAGE id="{cid}">>>\n{text}\n<<<END PASSAGE>>>'
@@ -102,18 +118,17 @@ def judge_claims(claims, chunks):
     """Per-claim labels [{claim, reason, support, equivalency}], or (None, error). [] when there are no claims."""
     if not claims:
         return [], None
-    user = claims_message(claims, chunks)
-    try:
-        raw, path = call_gemini(CLAIM_SYSTEM, user)
+    def parse(raw):
         labels = json.loads(strip_fences(raw))
         assert isinstance(labels, list) and [x["claim"] for x in labels] == list(range(1, len(claims) + 1)), \
             "one label per claim, in order"
         assert all(x["support"] in SUPPORT and x["equivalency"] in EQUIVALENCY for x in labels), "unknown label"
+        return labels
+
+    try:
+        return ask_judge("claims", CLAIM_SYSTEM, claims_message(claims, chunks), parse), None
     except Exception as e:
         return None, f"claim judge: {type(e).__name__}: {e}"
-    if not path.exists():
-        save_cache(path, "claims", CLAIM_SYSTEM, user, raw)
-    return labels, None
 
 
 def rubric_message(case, profile, parsed):
@@ -129,16 +144,16 @@ def rubric_message(case, profile, parsed):
 def judge_rubric(case, profile, parsed):
     """{requirements, verdict} or (None, error). Verdict is 'pass' only if the judge said pass AND every
     requirement is met (an inconsistent judge counts as fail)."""
-    user = rubric_message(case, profile, parsed)
-    try:
-        raw, path = call_gemini(RUBRIC_SYSTEM, user)
+    def parse(raw):
         result = json.loads(strip_fences(raw))
         assert result["verdict"] in ("pass", "fail") and result["requirements"], "bad verdict or no requirements"
         assert all(isinstance(r["met"], bool) for r in result["requirements"]), "met must be true/false"
+        return result
+
+    try:
+        result = ask_judge("rubric", RUBRIC_SYSTEM, rubric_message(case, profile, parsed), parse)
     except Exception as e:
         return None, f"rubric judge: {type(e).__name__}: {e}"
-    if not path.exists():
-        save_cache(path, "rubric", RUBRIC_SYSTEM, user, raw)
     all_met = all(r["met"] for r in result["requirements"])
     result["consistent"] = (result["verdict"] == "pass") == all_met
     result["verdict"] = "pass" if result["verdict"] == "pass" and all_met else "fail"

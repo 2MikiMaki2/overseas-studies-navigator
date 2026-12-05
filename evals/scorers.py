@@ -2,28 +2,12 @@
 Each returns (score, details): score is 1/0 or a fraction, None when the check doesn't apply;
 details say what failed."""
 import re
-import unicodedata
 
-LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")  # [text](url) -> text
-MARKUP = re.compile(r"[*_`#>]")
-ELLIPSIS = re.compile(r"\.\.\.|…")
-QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-"})
+from navigator.quotes import quote_found
+
 HOST_CODE = re.compile(r"\b[A-Z]{3}\d{4}\b")  # Maastricht codes: SSC2062, PSY3312 (USC codes are 'PSYC 301')
 EQUIVALENCE = re.compile(
     r"\b(equivalen\w*|counts? (?:as|for)|will (?:be|get) approved|satisf\w+|fulfil\w*|substitut\w*|replaces?)\b", re.I)
-
-
-def normalize(text):
-    """Lowercase, plain quotes/dashes, no markdown links or emphasis, single spaces."""
-    text = unicodedata.normalize("NFKC", text).translate(QUOTES)
-    return " ".join(MARKUP.sub("", LINK.sub(r"\1", text)).lower().split())
-
-
-def quote_found(quote, chunk_text):
-    """Every '...'-separated piece of the quote appears verbatim (after normalize) in the chunk."""
-    pieces = [normalize(p) for p in ELLIPSIS.split(quote)]
-    pieces = [p for p in pieces if p]
-    return bool(pieces) and all(p in normalize(chunk_text) for p in pieces)
 
 
 def key_matches(key, chunk_id):

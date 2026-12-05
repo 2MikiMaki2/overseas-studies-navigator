@@ -38,12 +38,24 @@ class JudgeTests(unittest.TestCase):
             self.assertEqual(judges.judge_claims(CLAIMS, CHUNKS), (labels, None))
         self.assertTrue((Path(self.tmp.name) / "k.json").exists())
 
-    def test_bad_claim_output_is_an_error_and_not_cached(self):
-        with self.fake([{"claim": 1, "reason": "r", "support": "mostly", "equivalency": "none"}]):
+    def test_bad_claim_output_is_retried_once_then_an_error_and_not_cached(self):
+        with self.fake([{"claim": 1, "reason": "r", "support": "mostly", "equivalency": "none"}]) as call:
             labels, err = judges.judge_claims(CLAIMS, CHUNKS)
+        self.assertEqual(call.call_count, 2)
         self.assertIsNone(labels)
         self.assertIn("claim judge", err)
         self.assertFalse((Path(self.tmp.name) / "k.json").exists())
+
+    def test_unparseable_output_then_good_output_succeeds(self):
+        # baseline case 16 trial 2: the claim judge returned JSON with an invalid escape
+        labels = [{"claim": 1, "reason": "r", "support": "supported", "equivalency": "none"},
+                  {"claim": 2, "reason": "r", "support": "unsupported", "equivalency": "none"}]
+        path = Path(self.tmp.name) / "k.json"
+        with mock.patch.object(judges, "call_gemini",
+                               side_effect=[('[{"reason": "bad \\q escape"}]', path), (json.dumps(labels), path)]) as call:
+            self.assertEqual(judges.judge_claims(CLAIMS, CHUNKS), (labels, None))
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(json.loads(path.read_text())["raw"], json.dumps(labels))  # only the good response is cached
 
     def test_no_claims_means_no_call(self):
         with mock.patch.object(judges, "call_gemini") as call:

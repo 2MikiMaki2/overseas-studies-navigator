@@ -6,6 +6,7 @@ the permanent record (Braintrust keeps data 14 days).
     python -m evals.run_eval --name smoke --cases 7 10 --trials 1  # quick check
     python -m evals.run_eval ... --local                       # don't send to Braintrust
     python -m evals.run_eval --name baseline-v1 --cases 4 --trials 1 --append  # re-run unscored trials into it
+    python -m evals.run_eval --name exp1 --base smoke-1                 # compare to another experiment (default baseline-v1)
 """
 import argparse
 import json
@@ -50,6 +51,8 @@ def main():
     ap.add_argument("--local", action="store_true", help="don't send logs to Braintrust")
     ap.add_argument("--append", action="store_true", help="add runs to the existing experiment of this name")
     ap.add_argument("--concurrency", type=int, default=3, help="trials running at once (1 = sequential)")
+    ap.add_argument("--base", default="baseline-v1",
+                    help="Braintrust experiment to compare against (default baseline-v1; otherwise it picks the previous one)")
     args = ap.parse_args()
 
     load_dotenv()
@@ -99,6 +102,7 @@ def main():
                   "judge_model": judges.MODEL, "judge_version": judges.JUDGE_VERSION},
         no_send_logs=args.local,
         update=args.append,
+        base_experiment_name=None if args.base == args.name else args.base,
     )
     print(f"local record: {out_file}")
     if unscored:
