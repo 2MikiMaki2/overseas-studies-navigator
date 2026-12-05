@@ -34,8 +34,8 @@ Read a doc only when the task needs it. Don't load them all every session.
 - Log every experiment with all six fields: observation, hypothesis, exact change, retest, result, decision. Never overwrite past results; add new rows.
 - If scope or design changes, update `DESIGN.md` and note the reason; the memo must explain pivots against `docs/proposal.pdf`.
 
-## Repo layout (planned)
-`scraper/` fetch pages → dated markdown · `corpus/` snapshots + chunks · `navigator/` retrieval, generator, verifier · `evals/` cases, scorers, Braintrust runs · `traces/` JSON per run · `scripts/` smoke tests and utilities · `app.py` Streamlit UI.
+## Repo layout
+`scraper/` fetch pages → dated markdown · `corpus/` snapshots + chunks · `navigator/` retrieval, prompts, generator, pipeline (verifier from Exp 1) · `evals/` cases (`cases.json`), planted test pages (`planted/`), scorers, Gemini judges, harness, Braintrust runner (`run_eval.py`), diagnostic probes (`probe.py`), `results/` (JSONL per experiment, judge cache, retrieval ranks), `calibration/` (judge calibration) · `traces/` JSON per run · `tests/` offline tests · `scripts/` smoke tests and utilities · `app.py` Streamlit UI (Phase 6).
 
 ## Commands
 - Activate env: `source .venv/bin/activate` (Python 3.13)
@@ -44,3 +44,14 @@ Read a doc only when the task needs it. Don't load them all every session.
 - Retrieval check: `python scripts/search.py "question" -k 8`
 - After any scrape, read the snapshots: the fetch report says "no failures" even when content is empty or garbled (happened three times in Phase 1).
 - If Claude auth fails ("OAuth session expired"): run `claude`, then `/login` with the Pro account.
+- Offline tests: `python -m unittest discover tests`
+- Retrieval ranks of every case's key chunks (no model calls): `python -m evals.check_retrieval`
+- One case, run and scored (pipeline + code scorers + judges): `python -m evals.harness <case_id>`; re-score an existing trace with `--trace traces/X.json`
+- Experiment (Braintrust + local JSONL): `python -m evals.run_eval --name <name> --trials 3` (3 trials in parallel by default; `--cases`, `--local`, `--concurrency N`). Re-run unscored trials into the same experiment with `--append`.
+- Diagnostic probes (Phase 4, case 15): `python -m evals.probe context|prompt|both`
+
+## Working environment (for AI assistants)
+- The assistant's shell on Maksim's machine is a sandboxed Linux VM: no network, and the Mac's `.venv` doesn't run there. **Maksim runs anything that calls Claude, Gemini or Braintrust**; give him exact commands and read the results from `evals/results/` and `traces/`. Pure-Python offline tests (e.g. `tests/test_scorers.py`) can run in the VM.
+- Files copied to the Mac can arrive stale if copied right after writing (happened twice in Phase 3). After every copy, compare sha256 hashes on both sides.
+- Maksim makes the git commits (git in the VM can't remove its lock files).
+- Judge responses are cached by prompt hash in `evals/results/judge_cache/`; re-scoring never repeats a Gemini call. Braintrust compares a new experiment to the previous one by default (it compared `baseline-v1` to `smoke-1`); compare experiments to `baseline-v1` explicitly.
