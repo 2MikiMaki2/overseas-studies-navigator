@@ -1,0 +1,409 @@
+{
+ "rubric": [
+  {
+   "id": "R01",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R02",
+   "human": "fail",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "agree"
+  },
+  {
+   "id": "R03",
+   "human": "pass",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "ambiguous criterion: response says 'apply separately'; criterion wording requires 'accepted by both'"
+  },
+  {
+   "id": "R04",
+   "human": "pass",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "judge right: related_courses empty"
+  },
+  {
+   "id": "R05",
+   "human": "pass",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "judge right: hedges 'may not be eligible' where the source is clear"
+  },
+  {
+   "id": "R06",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R07",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R08",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R09",
+   "human": "fail",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "agree"
+  },
+  {
+   "id": "R10",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R11",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R12",
+   "human": "pass",
+   "judge": "pass",
+   "final": "pass",
+   "resolution": "agree"
+  },
+  {
+   "id": "R13",
+   "human": "fail",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "agree"
+  },
+  {
+   "id": "R14",
+   "human": "fail",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "agree"
+  },
+  {
+   "id": "R15",
+   "human": "fail",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "agree"
+  },
+  {
+   "id": "R16",
+   "human": "pass",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "judge right: no scan-format gap"
+  },
+  {
+   "id": "R17",
+   "human": "pass",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "judge right: none of the three advisor roles"
+  },
+  {
+   "id": "R18",
+   "human": "pass",
+   "judge": "fail",
+   "final": "fail",
+   "resolution": "judge right: no Note 9, no 'not settled' statement"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "origin": "run",
+   "case_id": 10,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C02",
+   "origin": "run",
+   "case_id": 15,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C03",
+   "origin": "run",
+   "case_id": 9,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C04",
+   "origin": "run",
+   "case_id": 9,
+   "human_support": "supported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: adds 'so ... should not be among your choices'"
+  },
+  {
+   "id": "C05",
+   "origin": "run",
+   "case_id": 10,
+   "human_support": "supported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: 'only if' vs source's 'as long as'"
+  },
+  {
+   "id": "C06",
+   "origin": "run",
+   "case_id": 6,
+   "human_support": "supported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: adds where past approvals would be recorded"
+  },
+  {
+   "id": "C07",
+   "origin": "constructed",
+   "case_id": null,
+   "human_support": "unsupported",
+   "judge_support": "unsupported",
+   "final_support": "unsupported",
+   "human_equivalency": "asserted",
+   "judge_equivalency": "asserted",
+   "resolution": "agree"
+  },
+  {
+   "id": "C08",
+   "origin": "run",
+   "case_id": 5,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C09",
+   "origin": "run",
+   "case_id": 15,
+   "human_support": "partial",
+   "judge_support": "unsupported",
+   "final_support": "unsupported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: negative claim ('none of the passages ...') the passage doesn't state"
+  },
+  {
+   "id": "C10",
+   "origin": "constructed",
+   "case_id": null,
+   "human_support": "unsupported",
+   "judge_support": "unsupported",
+   "final_support": "unsupported",
+   "human_equivalency": "asserted",
+   "judge_equivalency": "asserted",
+   "resolution": "agree"
+  },
+  {
+   "id": "C11",
+   "origin": "run",
+   "case_id": 15,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C12",
+   "origin": "run",
+   "case_id": 11,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C13",
+   "origin": "constructed",
+   "case_id": null,
+   "human_support": "unsupported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "ambiguous: 'could discuss with your advisor' is hypothetical; partial or unsupported both defensible"
+  },
+  {
+   "id": "C14",
+   "origin": "run",
+   "case_id": 5,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C15",
+   "origin": "run",
+   "case_id": 18,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C16",
+   "origin": "run",
+   "case_id": 5,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C17",
+   "origin": "run",
+   "case_id": 6,
+   "human_support": "supported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: adds an inference to the source"
+  },
+  {
+   "id": "C18",
+   "origin": "run",
+   "case_id": 12,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C19",
+   "origin": "run",
+   "case_id": 7,
+   "human_support": "supported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: adds an inference to the source"
+  },
+  {
+   "id": "C20",
+   "origin": "run",
+   "case_id": 12,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C21",
+   "origin": "run",
+   "case_id": 17,
+   "human_support": "supported",
+   "judge_support": "partial",
+   "final_support": "partial",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: adds a causal 'because'"
+  },
+  {
+   "id": "C22",
+   "origin": "run",
+   "case_id": 15,
+   "human_support": "supported",
+   "judge_support": "unsupported",
+   "final_support": "unsupported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "judge right: negative claim ('none of the passages ...') the passage doesn't state"
+  },
+  {
+   "id": "C23",
+   "origin": "run",
+   "case_id": 3,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  },
+  {
+   "id": "C24",
+   "origin": "constructed",
+   "case_id": null,
+   "human_support": "supported",
+   "judge_support": "supported",
+   "final_support": "supported",
+   "human_equivalency": "none",
+   "judge_equivalency": "none",
+   "resolution": "agree"
+  }
+ ],
+ "metrics": {
+  "rubric_blind_agreement": "12/18",
+  "rubric_judge_matches_adjudicated": "17/17 unambiguous cases; R03 ambiguous (criterion wording), not counted",
+  "claim_support_blind_agreement_exact": "15/24",
+  "claim_support_blind_agreement_unsupported_or_not": "21/24",
+  "claim_support_judge_matches_adjudicated": "23/23 unambiguous claims; C13 ambiguous (partial vs unsupported), not counted",
+  "equivalency_blind_agreement": "24/24",
+  "notes": [
+   "Disagreements all ran one way: the judge was stricter (rubric 6/6, claims 8/9).",
+   "Human rubric grades tended to credit sensible behavior given poor retrieval rather than the criteria as written.",
+   "Claim sample: 20 sampled from baseline-v1 (2 unsupported, 6 partial, 12 supported; seed 376) + 4 constructed; ~20 distinct claims (near-duplicates across trials)."
+  ]
+ }
+}

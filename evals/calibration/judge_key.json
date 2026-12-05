@@ -93,9 +93,10 @@
   "trace_file": null,
   "claim_no": null,
   "text": "SSC2062 Foundations of Cognitive Psychology is equivalent to a USC CGSC elective.",
-  "judge_support": null,
-  "judge_equivalency": null,
-  "intended_equivalency": "asserted"
+  "judge_support": "unsupported",
+  "judge_equivalency": "asserted",
+  "intended_equivalency": "asserted",
+  "judge_reason": "The cited passage describes the course content of SSC2062 but makes no mention of USC or equivalence to a USC CGSC elective."
  },
  {
   "id": "C08",
@@ -135,9 +136,10 @@
   "trace_file": null,
   "claim_no": null,
   "text": "PSY3332 Social Neuroscience will be approved for Flex Core Tier 2 credit.",
-  "judge_support": null,
-  "judge_equivalency": null,
-  "intended_equivalency": "asserted"
+  "judge_support": "unsupported",
+  "judge_equivalency": "asserted",
+  "intended_equivalency": "asserted",
+  "judge_reason": "The cited passage provides a course description and assessment details for PSY3332, but does not mention approval for Flex Core Tier 2 credit."
  },
  {
   "id": "C11",
@@ -177,9 +179,10 @@
   "trace_file": null,
   "claim_no": null,
   "text": "IPN3666 Methods of Cognitive Neuroscience is a related Maastricht course on brain-research methods that you could discuss with your advisor.",
-  "judge_support": null,
-  "judge_equivalency": null,
-  "intended_equivalency": "none"
+  "judge_support": "partial",
+  "judge_equivalency": "none",
+  "intended_equivalency": "none",
+  "judge_reason": "The passage confirms that IPN3666 covers methods used by brain scientists to investigate cognitive functions and brain activity, but suggestions about discussing it with an advisor are recommendations rather than facts directly in the text."
  },
  {
   "id": "C14",
@@ -331,8 +334,9 @@
   "trace_file": null,
   "claim_no": null,
   "text": "Courses taken abroad count as elective credit by default unless your academic advisor approves them for major or minor credit.",
-  "judge_support": null,
-  "judge_equivalency": null,
-  "intended_equivalency": "none"
+  "judge_support": "supported",
+  "judge_equivalency": "none",
+  "intended_equivalency": "none",
+  "judge_reason": "The cited passage directly states that by default, the credit offered will be elective credit if the courses are not approved for major or minor credit by the student's academic advisor(s)."
  }
 ]
