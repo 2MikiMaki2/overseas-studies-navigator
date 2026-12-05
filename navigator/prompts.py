@@ -35,6 +35,16 @@ Respond with one JSON object and nothing else, matching this schema:
 """ + SCHEMA
 
 
+RULE_2 = 'If the passages don\'t answer the question, or only part of it, list what is missing in "gaps". Never fill a gap with a guess.'
+GAPS_SENTENCE = ' A statement that the passages do not contain something belongs only in "gaps", never in "claims".'
+assert SYSTEM_PROMPT.count(RULE_2) == 1
+SYSTEM_PROMPTS = {
+    "v1": SYSTEM_PROMPT,
+    # Exp 1b: the Phase 4 probe sentence (probe label "v1-probe-gaps"), appended to rule 2
+    "v1-gaps": SYSTEM_PROMPT.replace(RULE_2, RULE_2 + GAPS_SENTENCE),
+}
+
+
 def section(chunk):
     return " > ".join(chunk["heading_path"])
 

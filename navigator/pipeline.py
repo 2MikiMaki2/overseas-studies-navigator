@@ -35,7 +35,7 @@ def get_retriever(snapshot=None):
 
 
 def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None,
-        verify=False, check=verifier.verify):
+        verify=False, check=verifier.verify, prompt_version=prompts.PROMPT_VERSION):
     """Returns (trace dict, trace path). `generate` and `check` are injectable so tests run without models;
     `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus).
     verify=False is the baseline: one generation, schema check only. verify=True (Exp 1): every claim is verified;
@@ -44,7 +44,7 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
     snapshot = ret.chunks[0]["snapshot"]
     ranked = ret.search(question, k=k)  # query = the question only; the profile is NOT used for retrieval
     passages = {c["id"]: c for _, c in ranked}
-    system = prompts.SYSTEM_PROMPT
+    system = prompts.SYSTEM_PROMPTS[prompt_version]
     user = prompts.build_user_message(profile, question, ranked, snapshot)
 
     attempts, message, final, unverified = [], user, None, False
@@ -94,7 +94,7 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         "git_commit": commit, "git_dirty": dirty,
         "snapshot": snapshot,
         "config": {"k": k, "retrieval": "bm25", "profile_filter": False, "verifier": verify,
-                   "model_requested": generator.MODEL, "prompt_version": prompts.PROMPT_VERSION,
+                   "model_requested": generator.MODEL, "prompt_version": prompt_version,
                    **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
                        "revision_version": prompts.REVISION_VERSION, "max_revisions": MAX_REVISIONS} if verify else {})},
         "model_reported": first["model_reported"],

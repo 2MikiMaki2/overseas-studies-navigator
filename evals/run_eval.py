@@ -8,6 +8,7 @@ the permanent record (Braintrust keeps data 14 days).
     python -m evals.run_eval --name baseline-v1 --cases 4 --trials 1 --append  # re-run unscored trials into it
     python -m evals.run_eval --name exp1 --base smoke-1                 # compare to another experiment (default baseline-v1)
     python -m evals.run_eval --name exp1a-verifier --trials 3 --verifier  # with the verifier loop (Exp 1)
+    python -m evals.run_eval --name exp1b-verifier-gaps --trials 3 --verifier --prompt v1-gaps --base exp1a-verifier
 """
 import argparse
 import json
@@ -55,6 +56,8 @@ def main():
     ap.add_argument("--base", default="baseline-v1",
                     help="Braintrust experiment to compare against (default baseline-v1; otherwise it picks the previous one)")
     ap.add_argument("--verifier", action="store_true", help="verifier loop on (Exp 1)")
+    ap.add_argument("--prompt", default=prompts.PROMPT_VERSION, choices=sorted(prompts.SYSTEM_PROMPTS),
+                    help="generator system prompt version (v1-gaps = Exp 1b)")
     args = ap.parse_args()
 
     load_dotenv()
@@ -74,7 +77,7 @@ def main():
 
     def task(input, hooks):
         case = cases[input["case_id"]]
-        trace, path = run_case(case, verify=args.verifier)
+        trace, path = run_case(case, verify=args.verifier, prompt_version=args.prompt)
         evaluation = evaluate(case, trace, chunks)
         record = {"experiment": args.name, "case_id": case["id"], "trace_file": str(path.relative_to(pipeline.ROOT)),
                   "outcome": trace["outcome"], "cost_usd": trace["cost_usd"], "duration_ms": trace["duration_ms"],
@@ -102,7 +105,7 @@ def main():
         trial_count=args.trials,
         max_concurrency=args.concurrency,
         metadata={"git_commit": commit, "git_dirty": dirty, "generator_model": generator.MODEL,
-                  "prompt_version": prompts.PROMPT_VERSION, "k": pipeline.K, "retrieval": "bm25",
+                  "prompt_version": args.prompt, "k": pipeline.K, "retrieval": "bm25",
                   "profile_filter": False, "verifier": args.verifier, "concurrency": args.concurrency,
                   **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
                       "revision_version": prompts.REVISION_VERSION, "max_revisions": pipeline.MAX_REVISIONS}

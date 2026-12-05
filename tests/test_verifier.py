@@ -4,8 +4,10 @@ import unittest
 
 from navigator import verifier
 
-PASSAGES = {"a#0": {"text": "By default, the credit offered will be elective credit."},
-            "b#0": {"text": "Number of major requirements students can fulfill abroad: Four"}}
+PASSAGES = {"a#0": {"text": "By default, the credit offered will be elective credit.", "title": "Academics",
+                    "heading_path": ["Types of Credit"]},
+            "b#0": {"text": "Number of major requirements students can fulfill abroad: Four", "title": "PSY3382 Course",
+                    "heading_path": ["Guidelines", "Cognitive Science"]}}
 
 
 def resp(claims, related=(), conflicts=()):
@@ -77,6 +79,14 @@ class VerifierTests(unittest.TestCase):
         gem = FakeGemini('[{"claim": 1, "reason": "bad \\q"}]', [label(1), label(2)])
         self.assertTrue(verifier.verify(resp(GOOD), PASSAGES, call=gem)["passed"])
         self.assertEqual(len(gem.messages), 2)
+
+    def test_v2_shows_title_and_section_and_v1_reproduces_the_text_only_format(self):
+        for version, shown in (("verifier-v2", True), ("verifier-v1", False)):
+            gem = FakeGemini([label(1), label(2)])
+            r = verifier.verify(resp(GOOD), PASSAGES, call=gem, version=version)
+            self.assertEqual(r["version"], version)
+            self.assertEqual("Title: PSY3382 Course · Section: Guidelines > Cognitive Science" in gem.messages[0], shown)
+        self.assertEqual(verifier.PROMPT_VERSION, "verifier-v2")
 
     def test_unusable_output_or_api_failure_makes_the_verifier_unavailable(self):
         for outputs in (["not json", [label(1)]], [RuntimeError("503"), RuntimeError("503")]):

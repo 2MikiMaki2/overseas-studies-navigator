@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 
-from navigator import pipeline, verifier
+from navigator import pipeline, prompts, verifier
 
 CIT = [{"chunk_id": "osp-faq#is-there-a-minimum-required-gpa-0", "quote": "3.0"}]
 ANSWER = {"status": "answer", "claims": [{"text": "The minimum GPA is 3.0.", "citations": CIT}]}
@@ -86,6 +86,19 @@ class LoopTests(unittest.TestCase):
         t = self.run_loop(FakeGen(ANSWER), check("unavailable"))
         self.assertEqual((t["outcome"], t["parsed"], t["gaps"]), ("verifier_unavailable", None, []))
         self.assertIn("503", t["verifier"][0]["error"])
+
+    def test_prompt_version_selects_the_system_prompt_for_every_attempt(self):
+        seen = []
+        gen = FakeGen(ANSWER, ANSWER)
+        def spy(system, user):
+            seen.append(system)
+            return gen(system, user)
+        with tempfile.TemporaryDirectory() as d:
+            t, _ = pipeline.run("q", {}, generate=spy, trace_dir=d, verify=True, check=check("fail", "pass"),
+                                prompt_version="v1-gaps")
+        self.assertEqual(t["config"]["prompt_version"], "v1-gaps")
+        self.assertEqual(seen, [prompts.SYSTEM_PROMPTS["v1-gaps"]] * 2)
+        self.assertIn('never in "claims"', seen[0])
 
     def test_generator_error_during_revision(self):
         t = self.run_loop(FakeGen(ANSWER, RuntimeError("usage limit")), check("fail"))

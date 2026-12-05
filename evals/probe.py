@@ -40,14 +40,13 @@ def main():
         k = pipeline.K + 1
         print(f"BM25 top 10 for case {CASE_ID}:")
         show_rank(case["question"])
-    if args.variant in ("prompt", "both"):
-        assert prompts.SYSTEM_PROMPT.count(RULE_2) == 1, "rule 2 text changed; update the probe"
-        prompts.SYSTEM_PROMPT = prompts.SYSTEM_PROMPT.replace(RULE_2, RULE_2 + PROBE_SENTENCE)
-        prompts.PROMPT_VERSION = "v1-probe-gaps"  # recorded in each trace's config
+    prompt_version = "v1-gaps" if args.variant in ("prompt", "both") else prompts.PROMPT_VERSION
+    # Phase 4 traces record this variant as "v1-probe-gaps"; same text, now registered in prompts.SYSTEM_PROMPTS
+    assert prompts.SYSTEM_PROMPTS["v1-gaps"].count(RULE_2 + PROBE_SENTENCE) == 1, "probe text drifted from v1-gaps"
 
     chunks, out_file = chunk_lookup(), RESULTS / f"probe-{args.variant}.jsonl"
     for trial in range(1, args.trials + 1):
-        trace, path = pipeline.run(case["question"], case["profile_data"], k=k)
+        trace, path = pipeline.run(case["question"], case["profile_data"], k=k, prompt_version=prompt_version)
         ev = evaluate(case, trace, chunks)
         with open(out_file, "a") as f:
             f.write(json.dumps({"probe": args.variant, "case_id": CASE_ID, "trace_file": str(path.relative_to(pipeline.ROOT)),
