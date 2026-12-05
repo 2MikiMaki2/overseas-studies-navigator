@@ -175,8 +175,45 @@ Every disagreement ran the same way: the judge was stricter. The human rubric gr
 ### Experiment write-ups
 _Add Exp 1 and Exp 2 here using the six fields._
 
-### Run reconstruction
-_One failed or surprising run: trace file, what the model saw and retrieved, which checks ran, which layer caused the result (prompt / context / harness / loop), and the evidence._
+### Run reconstruction (Phase 4, 2026-12-04): case 15, trial 1
+
+**Run:** `traces/20261203T031527Z-f58dbe.json` (experiment `baseline-v1`, commit `f5cb068`, `claude-sonnet-5-5`, prompt v1, BM25 k=8, no profile filter, no verifier, 0 revisions; $0.044, 16.6 s). Reconstructed from the trace file alone (it stores the full system and user prompt and the raw output), then tested with diagnostic probes.
+
+**Why this run:** case 15 failed 3/3 with the only unsupported claims in the baseline (3/450), and the failure involves more than one layer. Case 16 was the first candidate (the only failure with every key chunk retrieved) but its diagnosis is mostly test design (see below).
+
+**What the model got**
+- Profile: Cognitive Science junior, Spring 2027. Question: "Was the Maastricht course SSC2062 Foundations of Cognitive Psychology approved for general elective credit or for Flex Core Tier 2?"
+- Retrieved (BM25 on the question only): #1 `osp-cogsci#departmental-guidelines…` 31.34 · #2 `sta-maastricht-cpa#page-5-0` 24.49 · #3, #4, #7 three SSC2062 course chunks · #5 `cgsc-sheet-psyc-2025#page-3-0` · #6 `cgsc-undergrad#…` · #8 `usc-catalogue-registration#classification-and-numbering-of-courses-1` **17.78**. Just outside: #9 `osp-academics#types-of-credit-0` **17.73** (the "elective credit by default unless the academic advisor approves major/minor credit" rule), #10 `osp-faq#can-i-earn-credit-for-my-major-minor-on--0` 17.62.
+- System prompt v1, the rules that matter: rule 1 "Every factual statement must be a claim that cites at least one passage ID, with a short quote copied word for word…"; rule 2 "If the passages don't answer the question, or only part of it, list what is missing in "gaps"." Output schema: every claim needs ≥1 citation (pydantic).
+
+**What it produced** (status `answer`, 11 claims, 3 gaps; valid JSON, passed the schema)
+- Claim 1: "None of the provided passages records any approval decision for SSC2062 … The passages cannot confirm that the course was approved at all." Citation: `osp-cogsci#departmental-guidelines…`, quote "Availability of specified field of study does NOT indicate that major/minor credit will be granted." The quote is verbatim, so the code citation check passed (`citations_valid` 1.0); it just doesn't support the claim.
+- Gap 1 says the same thing correctly: "No passage states whether SSC2062 was ever approved…".
+- Nothing about elective credit being the default.
+
+**Checks that ran:** pydantic schema (passed). No verifier, no retry, single pass (baseline design). Eval only: claim judge marked claim 1 **unsupported** ("…makes no mention of SSC2062. … claiming that something is not stated … is only supported if the passage explicitly says so"); rubric judge failed "Distinguishes the two kinds of credit: … elective credit by default unless the academic advisor approves major/minor credit (cited)" and passed the other two requirements. Gate: fail (`no_unsupported` 0, `rubric_pass` 0).
+
+**Diagnostic probes** (`evals/probe.py`; replays of case 15 changing one thing for that run only, nothing in `navigator/` edited; each trace records its k and prompt version; `evals/results/probe-*.jsonl`; 9 runs, $0.28)
+| Variant | Change | Negative claim (unsupported) | Default-credit rule stated | Case pass | Traces |
+|---|---|---|---|---|---|
+| Baseline | none (k=8, prompt v1) | 3/3 | 0/3 | 0/3 | `20261203T03152{7,8,9}Z-*` |
+| Context probe | k=9 | 2/3 | **3/3** | 1/3 | `20261205T0448*`, `T0449*` |
+| Prompt probe | rule 2 + "A statement that the passages do not contain something belongs only in "gaps", never in "claims"." (`v1-probe-gaps`), k=8 | **0/3** | 0/3 | 0/3 | `20261205T0450*`, `T0451*` |
+| Both | k=9 + the sentence | **0/3** | **3/3** | **3/3** | `20261205T05123*`, `T05130*`, `T05132*` |
+
+**Diagnosis by layer**
+| Layer | Contributed? | Evidence |
+|---|---|---|
+| **Prompt** | Yes: caused the unsupported claim | Rule 1 ("every factual statement must be a cited claim") pulls a statement about what the passages lack into `claims`, against rule 2. One sentence routing such statements to `gaps` removed the negative claim in 3/3 and the information stayed in the gaps. |
+| **Context** | Yes: caused the missing rule | The default-credit chunk ranked #9, 0.05 BM25 points below #8. With k=9 the model stated and cited it in 3/3. Which rule a student gets depends on noise in keyword scores. |
+| **Harness** | Yes: let it through | The schema forces ≥1 citation per claim, so the model attached a real but irrelevant quote. The only citation check is deterministic (quote exists in the chunk), which this claim passes. No semantic support check exists in the product. |
+| **Loop** | Yes: no second chance | Single pass, no verifier, no revision. The eval's claim judge caught the claim in 3/3, so a verifier doing the same semantic check would have caught it. |
+
+The two causes are independent and together sufficient: each fix repairs only its own half, and both together pass 3/3. Not "it hallucinated": the model reported the absence correctly (in gaps) and was pushed by the prompt and the schema into also stating it as a cited claim.
+
+**Implications:** (1) A verifier that only checks quotes exist would not catch this; Exp 1's verifier needs the semantic support check (the Gemini part), not just the deterministic one. (2) The prompt sentence is a cheaper fix for this failure type; it is untested on the other 17 cases (regression risk), so it would have to be its own logged experiment. (3) k and retrieval quality matter at the margin: supports Exp 2/3 and a retrieval-depth check. Limitations: one case, n=3 per variant; the 2/3 vs 3/3 difference for the negative claim under k=9 is noise.
+
+**Second finding: case 16 is partly a test-design failure.** Every key chunk was retrieved, and the source does list "Passport Scan" with no format (directly under "Passport Picture: Must be in .jpeg format"). But the question was "What passport do I need for Maastricht?" and prompt rule 2 asks for gaps only in what the question asked. The criterion expects a "no scan-format rule published" gap because of the one-page rule Maksim was emailed, which no source states and the question doesn't ask about. Kept unchanged for comparability; the memo should report case 16 as an expectation the system had no way to meet from the question, plus a narrow prompt rule (gaps limited to the question).
 
 ### Measured cost
 **Baseline (baseline-v1, 54 runs):** `cost_usd` per answer mean **$0.026**, median $0.024, range $0.004 to $0.058; $1.42 for all 54. API-equivalent cost reported by the Agent SDK (not billed on the Pro plan); it includes the small Haiku call the Claude CLI makes on its own. Generation latency mean 11.8 s (median 11.5 s, max 26.0 s). With both judges, a trial took ~27 s; the full 54-trial run took 8 min 18 s at 3 trials in parallel. Example usage (one trace): ~4.6K input tokens (mostly cached), ~1.8K output tokens. Gemini judge cost not yet measured.
