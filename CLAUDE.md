@@ -24,7 +24,7 @@ Read a doc only when the task needs it. Don't load them all every session.
 - **Product principles (details in DESIGN.md):** never guess; no asserted course equivalencies unless a source states one; explicit abstention; no unverified answers shown.
 - **Baseline discipline:** the baseline has no verifier loop and no profile filtering. Don't add either until the baseline commit is tagged and evaluated; they are Experiments 1 and 2. Every change after the baseline is an experiment: log it.
 - **Claude Agent SDK:** runs on Maksim's Pro-plan login, locally only. `ANTHROPIC_API_KEY` must never be set (it would switch to paid API billing). Disable tools and use one turn for the generator. Check the result's error flag and content, never `subtype` alone (an auth failure once reported `subtype="success"`).
-- **Gemini** (`google-genai`, `GEMINI_API_KEY`) is the verifier and evaluation judge; keep their prompts distinct. Free-tier limits are low: batch calls, handle rate-limit errors.
+- **Gemini** (`google-genai`, `GEMINI_API_KEY`) is the verifier and evaluation judge; keep their prompts distinct. Maksim's AI Studio subscription (not the free tier, not billed per call) gives ample quota (10K requests/day for `gemini-3.8-flash`); still batch calls and handle rate-limit errors.
 - **Secrets:** keys live only in `.env` (loaded with `python-dotenv`; template in `.env-example`). Never commit, print, or log keys. Test profiles use fictional data.
 - **Commit evidence:** corpus snapshots and `traces/` JSON logs are committed; they're the permanent record (Braintrust keeps data only 14 days).
 

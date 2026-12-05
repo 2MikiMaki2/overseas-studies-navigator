@@ -15,6 +15,15 @@ class HarnessTests(unittest.TestCase):
         jc.assert_not_called()
         jr.assert_not_called()
 
+    def test_verifier_unavailable_is_unscored_and_not_judged(self):
+        trace = {"outcome": "verifier_unavailable", "generator_error": None, "parsed": None,
+                 "verifier": [{"error": "VerifierUnavailable: 503"}]}
+        with mock.patch.object(harness, "judge_claims") as jc, mock.patch.object(harness, "judge_rubric") as jr:
+            result = harness.evaluate({"accepted_status": ["answer"], "key_chunks": []}, trace, {})
+        self.assertIsNone(result["scores"]["case_pass"])
+        self.assertIn("503", result["details"]["unscored"])
+        jc.assert_not_called(), jr.assert_not_called()
+
     def test_invalid_output_still_fails(self):
         trace = {"outcome": "invalid_output", "parsed": None, "retrieved": []}
         result = harness.evaluate({"accepted_status": ["answer"], "key_chunks": []}, trace, {})

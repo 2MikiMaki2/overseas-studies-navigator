@@ -9,6 +9,8 @@ def render(trace, chunks_by_id):
     """chunks_by_id: {chunk_id: chunk}. Citations to IDs outside it render as [unknown source]."""
     snap, k, outcome = trace["snapshot"], trace["config"]["k"], trace["outcome"]
     out = []
+    if outcome == "verifier_unavailable":
+        return "Couldn't verify an answer right now, so none is shown. Please try again in a moment."
     if outcome in ("invalid_output", "generator_error"):
         why = trace.get("generator_error") or trace.get("validation_error")
         return f"No answer shown ({outcome}): {why}"

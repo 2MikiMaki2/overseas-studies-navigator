@@ -18,16 +18,17 @@ def load_cases():
     return [{**c, "profile_data": data["profiles"][c["profile"]]} for c in data["cases"]]
 
 
-def run_case(case):
-    trace, path = pipeline.run(case["question"], case["profile_data"], retriever=retriever_for(case["corpus"]))
-    return trace, path
+def run_case(case, verify=False):
+    return pipeline.run(case["question"], case["profile_data"], retriever=retriever_for(case["corpus"]), verify=verify)
 
 
 def evaluate(case, trace, chunks):
     """Code scores + judge scores for one run. Returns {scores, details, judges, judge_errors}.
-    A generator_error (auth, usage limit, SDK failure) is infrastructure, not model behavior: unscored."""
-    if trace["outcome"] == "generator_error":
-        return {"scores": {"case_pass": None}, "details": {"unscored": f"generator_error: {trace['generator_error']}"},
+    A generator_error (auth, usage limit, SDK failure) or verifier_unavailable (Gemini down) is infrastructure,
+    not model behavior: unscored."""
+    if trace["outcome"] in ("generator_error", "verifier_unavailable"):
+        why = trace["generator_error"] or next((v["error"] for v in trace.get("verifier") or [] if v and "error" in v), None)
+        return {"scores": {"case_pass": None}, "details": {"unscored": f"{trace['outcome']}: {why}"},
                 "judges": {}, "judge_errors": []}
     scores, details = score_run(case, trace, chunks)
     judges, errs = {}, []
@@ -57,15 +58,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("case", type=int)
     ap.add_argument("--trace", help="score this trace file instead of running the pipeline")
+    ap.add_argument("--verifier", action="store_true", help="run with the verifier loop (Exp 1)")
     args = ap.parse_args()
     case = next(c for c in load_cases() if c["id"] == args.case)
     if args.trace:
         path = Path(args.trace)
         trace = json.loads(path.read_text())
     else:
-        trace, path = run_case(case)
+        trace, path = run_case(case, verify=args.verifier)
     result = evaluate(case, trace, chunk_lookup())
-    print(f"trace: {path}\noutcome: {trace['outcome']}  cost_usd: {trace['cost_usd']}  duration_ms: {trace['duration_ms']}")
+    print(f"trace: {path}\noutcome: {trace['outcome']}  revisions: {trace['revisions']}  cost_usd: {trace['cost_usd']}  "
+          f"duration_ms: {trace['duration_ms']}  verifier_ms: {trace.get('verifier_ms')}")
     print(json.dumps(result, indent=1, ensure_ascii=False))
 
 

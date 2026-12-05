@@ -56,3 +56,23 @@ def build_user_message(profile, question, ranked, snapshot):
         lines.append(c["text"])
         lines.append("<<<END PASSAGE>>>")
     return "\n".join(lines)
+
+
+REVISION_VERSION = "revise-v1"  # Exp 1: user message for a revision; the system prompt stays the same
+
+
+def build_revision_message(user_message, previous_output, problems):
+    """The original request, the previous response, and what the verifier (or the schema check) found."""
+    return "\n".join([
+        user_message,
+        "",
+        "Your previous response:",
+        previous_output,
+        "",
+        "A checker compared it with the passages and found these problems:",
+        *[f"- {p}" for p in problems],
+        "",
+        "Return a corrected response: one JSON object matching the schema. For each problem, correct the claim so "
+        'that its cited passage supports it, or remove it. If the question needs information the passages don\'t '
+        'contain, list it in "gaps". Keep everything else unchanged.',
+    ])

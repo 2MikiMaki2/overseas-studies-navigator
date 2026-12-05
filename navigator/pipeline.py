@@ -1,17 +1,21 @@
-"""question + profile -> BM25 top-k -> generator (one call) -> parse + validate -> trace file."""
+"""question + profile -> BM25 top-k -> generator -> parse + validate [-> verify -> revise, Exp 1] -> trace file."""
 import json
 import secrets
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import generator, prompts
+from . import generator, prompts, verifier
 from .retrieval import Retriever, load_chunks
 from .schema import parse_output
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACES = ROOT / "traces"
 K = 8
+MAX_REVISIONS = 2
+UNVERIFIED = {"status": "abstain", "claims": [], "related_courses": [], "conflicts": [], "clarifying_question": None,
+              "declined": None, "gaps": ["No answer could be verified against the sources, so none is shown. "
+                                         "Please ask your study abroad advisor."]}
 _retriever = {}
 
 
@@ -30,26 +34,58 @@ def get_retriever(snapshot=None):
     return _retriever[snapshot]
 
 
-def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None):
-    """Returns (trace dict, trace path). `generate` is injectable so tests can run without the model;
-    `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus)."""
+def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None,
+        verify=False, check=verifier.verify):
+    """Returns (trace dict, trace path). `generate` and `check` are injectable so tests run without models;
+    `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus).
+    verify=False is the baseline: one generation, schema check only. verify=True (Exp 1): every claim is verified;
+    a failing response is revised up to MAX_REVISIONS times, then the whole answer abstains."""
     ret = retriever or get_retriever(snapshot)
     snapshot = ret.chunks[0]["snapshot"]
     ranked = ret.search(question, k=k)  # query = the question only; the profile is NOT used for retrieval
+    passages = {c["id"]: c for _, c in ranked}
     system = prompts.SYSTEM_PROMPT
     user = prompts.build_user_message(profile, question, ranked, snapshot)
-    gen = generate(system, user)
 
-    parsed, validation_error = None, None
-    if gen["error"]:
-        outcome = "generator_error"
-    else:
-        resp, validation_error = parse_output(gen["raw_output"])
+    attempts, message, final, unverified = [], user, None, False
+    for _ in range(1 + (MAX_REVISIONS if verify else 0)):
+        gen = generate(system, message)
+        att = {"user": message, "raw_output": gen["raw_output"], "parsed": None, "validation_error": None,
+               "generator_error": gen["error"], "verifier": None,
+               **{f: gen[f] for f in ("model_reported", "usage", "cost_usd", "duration_ms")}}
+        attempts.append(att)
+        if gen["error"]:
+            outcome = "generator_error"
+            break
+        resp, att["validation_error"] = parse_output(gen["raw_output"])
+        if resp is not None:
+            att["parsed"] = resp.model_dump()
+        if not verify:
+            outcome, final = (resp.status, att["parsed"]) if resp else ("invalid_output", None)
+            break
         if resp is None:
-            outcome = "invalid_output"
+            problems = [f"The response is not valid: {att['validation_error']}"]
         else:
-            parsed, outcome = resp.model_dump(), resp.status
+            try:
+                att["verifier"] = check(att["parsed"], passages)
+            except verifier.VerifierUnavailable as e:
+                att["verifier"] = {"error": str(e)}
+                outcome = "verifier_unavailable"  # never show an unverified answer
+                break
+            if att["verifier"]["passed"]:
+                outcome, final = resp.status, att["parsed"]
+                break
+            problems = att["verifier"]["problems"]
+        message = prompts.build_revision_message(user, gen["raw_output"], problems)
+    else:  # verify on and no attempt passed: abstain on the whole answer
+        outcome, final, unverified = "abstain", UNVERIFIED, True
 
+    def total(values):
+        values = [v for v in values if v is not None]
+        return sum(values) if values else None
+
+    first, last = attempts[0], attempts[-1]
+    checks = [a["verifier"] for a in attempts if a["verifier"]]
     now = datetime.now(timezone.utc)
     commit, dirty = git_state()
     trace = {
@@ -57,19 +93,29 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         "timestamp": now.isoformat(),
         "git_commit": commit, "git_dirty": dirty,
         "snapshot": snapshot,
-        "config": {"k": k, "retrieval": "bm25", "profile_filter": False, "verifier": False,
-                   "model_requested": generator.MODEL, "prompt_version": prompts.PROMPT_VERSION},
-        "model_reported": gen["model_reported"],
+        "config": {"k": k, "retrieval": "bm25", "profile_filter": False, "verifier": verify,
+                   "model_requested": generator.MODEL, "prompt_version": prompts.PROMPT_VERSION,
+                   **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
+                       "revision_version": prompts.REVISION_VERSION, "max_revisions": MAX_REVISIONS} if verify else {})},
+        "model_reported": first["model_reported"],
         "profile": profile, "question": question,
         "retrieved": [{"rank": i + 1, "chunk_id": c["id"], "score": float(s)} for i, (s, c) in enumerate(ranked)],
         "prompt": {"system": system, "user": user},
-        "raw_output": gen["raw_output"],
-        "parsed": parsed, "validation_error": validation_error,
-        "verifier": None, "revisions": 0,
+        "raw_output": last["raw_output"],  # final attempt; every attempt is in `attempts`
+        "parsed": final,  # what the student sees: the verified response, UNVERIFIED, or null
+        "validation_error": last["validation_error"],
+        "verifier": [a["verifier"] for a in attempts] if verify else None,  # one entry per attempt
+        "revisions": len(attempts) - 1,
+        "unverified_abstention": unverified,
         "outcome": outcome,
-        "generator_error": gen["error"],
-        "gaps": parsed["gaps"] if parsed else [],
-        "usage": gen["usage"], "cost_usd": gen["cost_usd"], "duration_ms": gen["duration_ms"],
+        "generator_error": last["generator_error"],
+        "gaps": final["gaps"] if final else [],
+        "usage": first["usage"],  # first generation (as in the baseline); every attempt's usage is in `attempts`
+        "cost_usd": total(a["cost_usd"] for a in attempts),  # all generator calls (API-equivalent)
+        "duration_ms": total(a["duration_ms"] for a in attempts),  # generator time only, as in the baseline
+        "verifier_ms": total(c.get("duration_ms") for c in checks) if verify else None,
+        "verifier_usage": [u for c in checks for u in c.get("usage", [])] if verify else None,
+        "attempts": attempts if verify else None,
     }
     Path(trace_dir).mkdir(exist_ok=True)
     path = Path(trace_dir) / f"{trace['run_id']}.json"
