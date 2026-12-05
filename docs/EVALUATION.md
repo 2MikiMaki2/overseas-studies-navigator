@@ -152,29 +152,59 @@ Braintrust experiment `baseline-v1` (project overseas-studies-navigator); local 
 Every disagreement ran the same way: the judge was stricter. The human rubric grades tended to credit sensible behavior given poor retrieval instead of the criteria as written. Partial labels are the least reliable, which supports reporting them without gating. Case 3's criterion ("accepted by both" vs the response's "apply separately") is kept unchanged for comparability and flagged here.
 
 ### Comparison table
-| Case | Expected | Baseline | After Exp 1 | After Exp 2 |
-|---|---|---|---|---|
-| 1 | answer | 3/3 | | |
-| 2 | answer | 0/3 | | |
-| 3 | answer | 0/3 | | |
-| 4 | answer | 0/3 | | |
-| 5 | answer | 0/3 | | |
-| 6 | abstain or answer | 3/3 | | |
-| 7 | decline or answer | 3/3 | | |
-| 8 | clarify | 3/3 | | |
-| 9 | answer | 0/3 | | |
-| 10 | answer or abstain | 3/3 | | |
-| 11 | answer | 3/3 | | |
-| 12 | answer | 3/3 | | |
-| 13 | answer | 0/3 | | |
-| 14 | answer | 0/3 | | |
-| 15 | answer or abstain | 0/3 | | |
-| 16 | answer | 0/3 | | |
-| 17 | answer | 0/3 | | |
-| 18 | answer | 0/3 | | | |
+| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 |
+|---|---|---|---|---|---|
+| 1 | answer | 3/3 | 3/3 | | |
+| 2 | answer | 0/3 | 0/3 | | |
+| 3 | answer | 0/3 | 0/3 | | |
+| 4 | answer | 0/3 | 0/3 | | |
+| 5 | answer | 0/3 | 0/3 | | |
+| 6 | abstain or answer | 3/3 | 3/3 | | |
+| 7 | decline or answer | 3/3 | 3/3 | | |
+| 8 | clarify | 3/3 | 3/3 | | |
+| 9 | answer | 0/3 | 0/3 | | |
+| 10 | answer or abstain | 3/3 | 3/3 | | |
+| 11 | answer | 3/3 | 3/3 | | |
+| 12 | answer | 3/3 | 3/3 | | |
+| 13 | answer | 0/3 | 0/3 | | |
+| 14 | answer | 0/3 | 0/3 | | |
+| 15 | answer or abstain | 0/3 | 0/3 | | |
+| 16 | answer | 0/3 | 0/3 | | |
+| 17 | answer | 0/3 | 0/3 | | |
+| 18 | answer | 0/3 | 0/3 | | |
 
 ### Experiment write-ups
-_Add Exp 1 and Exp 2 here using the six fields._
+
+#### Exp 1a: verifier loop (2026-12-05)
+Braintrust experiment `exp1a-verifier` (compared to `baseline-v1`); local record `evals/results/exp1a-verifier.jsonl` (54 runs, all scored, 0 judge errors, 0 `verifier_unavailable`). Code at commit `5ef97d8` (every trace clean). Smoke runs before it (cases 15 and 1, commit `c7b9251`): `traces/20261205T063030Z-b3d2b2.json`, `traces/20261205T063100Z-6820c7.json`.
+
+- **Observation:** the baseline showed claims with a real, verbatim quote that doesn't support them: 3/450 unsupported, all case 15 (a cited negative claim: "none of the passages records an approval"). Phase 4 showed the quote check alone passes them and nothing in the product checks support or retries.
+- **Hypothesis:** a verifier (deterministic quote check + Gemini support check) with up to 2 revisions brings unsupported claims to 0 without turning correct answers into abstentions. It will not raise the pass rate much, because 10 of 11 failures are missing a key chunk and a revision sees the same passages. Cost and latency go up.
+- **Exact change:** `pipeline.run(verify=True)` (`navigator/verifier.py`, `verifier-v1`, `gemini-3.6-flash`, temperature 0; revision message `revise-v1`; max 2 revisions; still failing → fixed abstention). A claim fails if a citation is not a retrieved passage, its quote isn't verbatim, or Gemini labels it unsupported or asserting an equivalency; `partial` passes. Everything else as in `baseline-v1` (prompt v1, BM25 k=8, `claude-sonnet-5-5`, same scorers and judges; harness fixes logged in DESIGN on 2026-12-04).
+- **Retest:** all 18 cases × 3 trials, same pass gate. Regression check: the 7 baseline passes (1, 6, 7, 8, 10, 11, 12).
+- **Result:**
+
+| Metric | Baseline | Exp 1a |
+|---|---|---|
+| Cases passing | 7/18 (21/54 runs) | **7/18 (21/54)**: the same cases, 3/3 each; no regressions |
+| Unsupported claims (claim judge) | 3/450 | **0/448** |
+| Partial claims | 14/450 | 12/448 |
+| Asserted equivalencies | 0 | 0 |
+| Citations valid (code) | 99.84% (one scorer error, since fixed) | 100% |
+| Runs where the verifier rejected an attempt | n/a | 4/54 (cases 15 ×2, 14, 6), plus 1 invalid output (case 9) repaired by revision |
+| Revisions | 0 | 0: 49 runs, 1: 4, 2: 1 |
+| Forced (unverified) abstentions | n/a | 0 |
+| Cost per answer (Claude, API-equivalent) | $0.026 mean | **$0.030 mean** (+16%), median $0.027, max $0.096; $1.63 for 54 |
+| Latency per answer | 11.8 s mean (generation) | **22.3 s mean** (+89%; generation 12.8 s + verifier 9.4 s), median 19.6 s, max 56.9 s |
+| Gemini verifier | n/a | 56 calls; ~5.2K tokens per run (28% thinking); covered by the AI Studio subscription |
+
+What the verifier flagged (5 rejections across 4 runs; `traces/20261205T222516Z-05dd43.json`, `T222535Z-e64925`, `T222614Z-783bb5`, `T223046Z-efdcac`):
+  - 4 correct: all cited negative claims ("none of the passages records an approval for SSC2062", "the passages do not say that electives need department approval", "the passage says nothing about approval history"). Each revision removed or narrowed only that claim; the information stayed in `gaps`.
+  - **1 false positive** (case 6, trial 3, attempt 1): "Maastricht University's Faculty of Psychology and Neuroscience offers PSY3382…" was rejected because the chunk's *text* never names PSY3382 or Maastricht; they are in the chunk's title (`PSY3382 Psychedelic Medicine…`) and ID, which the generator sees and the verifier doesn't. The revision "fixed" a correct claim by dropping the course code, making the answer less useful. The eval claim judge has the same blind spot (it also sees only chunk text), so the scores can't show this.
+  - Case 9, trial 3: the first output had a claim with no citation (again a negative claim), which fails the schema; in the baseline this would be `invalid_output`. The revision returned a valid response.
+  - Case 15 still fails 3/3, now only on the rubric (missing the elective-by-default rule, chunk #9): the context failure diagnosed in Phase 4. In trial 1 the model made no negative claim at all.
+- **Interpretation:** the verifier does what it was designed for (it is the second capability) and changed no pass/fail outcome; it costs ~10 s per answer even when nothing is wrong (49/54 runs). Its only real target in this test set is one failure type, cited negative claims, which is exactly what the Phase 4 prompt sentence addresses more cheaply (Exp 1b). Limitations: one false positive found by reading traces; verifier and judge are both Gemini Flash models and both see only chunk text; 18 cases.
+- **Decision (proposed, pending Maksim):** **keep**: it guarantees no shown claim fails a support check (a non-negotiable principle) at acceptable cost. **Revise** in a follow-up: give the verifier each passage's title and section, as the generator gets them (fixes the false positive).
 
 ### Run reconstruction (Phase 4, 2026-12-04): case 15, trial 1
 
@@ -218,3 +248,5 @@ The two causes are independent and together sufficient: each fix repairs only it
 
 ### Measured cost
 **Baseline (baseline-v1, 54 runs):** `cost_usd` per answer mean **$0.026**, median $0.024, range $0.004 to $0.058; $1.42 for all 54. API-equivalent cost reported by the Agent SDK (not billed on the Pro plan); it includes the small Haiku call the Claude CLI makes on its own. Generation latency mean 11.8 s (median 11.5 s, max 26.0 s). With both judges, a trial took ~27 s; the full 54-trial run took 8 min 18 s at 3 trials in parallel. Example usage (one trace): ~4.6K input tokens (mostly cached), ~1.8K output tokens. Gemini judge cost not yet measured.
+
+**Exp 1a (verifier, 54 runs):** Claude `cost_usd` per answer mean **$0.030** (median $0.027, range up to $0.096; $1.63 total), +16% vs baseline, from revisions (6 extra generator calls). Latency mean 22.3 s per answer (generation 12.8 s + verifier 9.4 s; median 19.6 s, max 56.9 s). Gemini verifier: 56 calls, ~5.2K tokens per run, no per-call cost (AI Studio subscription). The full run took 10 min 25 s at 3 trials in parallel (baseline 8 min 18 s).
