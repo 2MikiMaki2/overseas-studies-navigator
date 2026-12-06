@@ -247,6 +247,22 @@ All 3 rejections in 1b came from the deterministic quote check and rejected quot
 - **Interpretation:** the sentence fixed the failure at its source: no negative claims written, no regressions, gaps unchanged. With it, the Gemini support check had nothing to catch in 54 runs; every remaining verifier intervention was a false rejection by the quote check. The verifier stays (the second capability, and the safety net if the model writes one anyway), but its deterministic step needs two fixes. Limitation: "negative-looking" is a text pattern (it found exactly the 3 baseline unsupported claims); 18 cases, 3 trials.
 - **Decision (Maksim, 2026-12-05):** **keep** `v1-gaps`. Then fixed the quote check (DESIGN log; re-check of all 2,030 saved citations: only these 3 change) (shared by verifier and scorer): match quotes against title + section + text (what the generator sees), and strip half-links `](url)`. Log as a harness/verifier change; check with a citation re-check over all traces, like the bracket fix.
 
+#### Offline retrieval checks (2026-12-05, no model calls): profile-based retrieval, depth, vocabulary
+Key-chunk ranks for all 17 cases with key chunks (BM25, same corpus incl. planted pages; reproduces the baseline's hit@8 10/17, all@8 5/17). Scratch analysis, not committed code.
+
+| Variant | hit@8 | all@8 | all@12 | all@16 | Notes |
+|---|---|---|---|---|---|
+| Question only (baseline) | 10 | 5 | 7 | 7 | k=12 adds case 15 (#9) and case 5 (#12) |
+| Question + major (proposed Exp 2 as query words) | 9 | 4 | 5 | 6 | major pages push general rules down: case 2 GPA #18 → #33, case 15 #9 → #20 |
+| Question + major, year, term | 9 | 3 | 3 | 4 | worse |
+| Drop Annenberg-only FAQ (`ann-intl-faq`) for a Cog Sci profile | 10 | 5 | 7 | – | ranks improve 1–3 places in 12 cases; no hit/all change |
+| Downweight all Annenberg/Rome chunks ×0.5 | 10 | 4 | 5 | – | breaks case 5 (Rome eligibility #11 → #114) |
+| Drop all Annenberg/Rome chunks | 10 | 4 | 5 | – | breaks cases 5 and 12 (they need Rome's eligibility and visa chunks) |
+| Synonym list (CPA, GPA, Cog Sci, CGSC) | 11 | 5 | 6 (k=12) | 7 | CPA → case 13 key chunk #21 → #1; Cog Sci/CGSC expansions hurt 5 and 14. Built from the test questions, so optimistic (not pursued) |
+
+- Annenberg/Rome chunks are 16/345 of the corpus but take 15/144 top-8 slots, mostly the generic Annenberg FAQ. Removing them doesn't fix any failing case: the missing key chunks sit at #15 to #250 for vocabulary and ranking reasons, not because Rome chunks crowd them out.
+- **Decision:** profile-based retrieval as proposed (profile in the query) is not pursued: it makes retrieval worse on this corpus. With one major (Cognitive Science), an audience filter has nothing measurable to do; it needs a corpus with a second major to test (see DESIGN). Exp 2 = retrieval depth k 8 → 12 instead.
+
 ### Run reconstruction (Phase 4, 2026-12-04): case 15, trial 1
 
 **Run:** `traces/20261203T031527Z-f58dbe.json` (experiment `baseline-v1`, commit `f5cb068`, `claude-sonnet-5-5`, prompt v1, BM25 k=8, no profile filter, no verifier, 0 revisions; $0.044, 16.6 s). Reconstructed from the trace file alone (it stores the full system and user prompt and the raw output), then tested with diagnostic probes.

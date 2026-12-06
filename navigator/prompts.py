@@ -1,5 +1,5 @@
 """Generator prompt (v1). Wording is fixed by the Phase 2 handoff; change it only as a logged experiment."""
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v1-gaps"  # default since Exp 1b (Maksim, 2026-12-05); "v1" reproduces the baseline
 
 SCHEMA = """{
   "status": "answer | abstain | clarify | decline",

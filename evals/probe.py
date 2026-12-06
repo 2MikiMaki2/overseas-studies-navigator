@@ -40,7 +40,7 @@ def main():
         k = pipeline.K + 1
         print(f"BM25 top 10 for case {CASE_ID}:")
         show_rank(case["question"])
-    prompt_version = "v1-gaps" if args.variant in ("prompt", "both") else prompts.PROMPT_VERSION
+    prompt_version = "v1-gaps" if args.variant in ("prompt", "both") else "v1"  # Phase 4 probes: v1 unless testing the sentence
     # Phase 4 traces record this variant as "v1-probe-gaps"; same text, now registered in prompts.SYSTEM_PROMPTS
     assert prompts.SYSTEM_PROMPTS["v1-gaps"].count(RULE_2 + PROBE_SENTENCE) == 1, "probe text drifted from v1-gaps"
 
