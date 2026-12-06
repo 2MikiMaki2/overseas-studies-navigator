@@ -11,6 +11,7 @@ import argparse
 import json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 
 from dotenv import load_dotenv
 
@@ -57,9 +58,10 @@ def main():
         results = list(pool.map(lambda j: replay(j, chunks), todo))
 
     out = RESULTS / f"replay-{args.experiment}.jsonl"
+    replayed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")  # tells repeated replays apart in the file
     with open(out, "a") as f:
         for r in results:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"replayed_at": replayed_at, **r}, ensure_ascii=False) + "\n")
 
     for v in args.versions:
         agree, errors, diffs = Counter(), 0, []
