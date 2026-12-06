@@ -9,7 +9,7 @@ import re
 import time
 
 from .prompts import section
-from .quotes import quote_found
+from .quotes import passage_text, quote_found
 
 MODEL = "gemini-3.6-flash"  # the eval judge uses gemini-3.8-flash: a different model lowers shared blind spots
 PROMPT_VERSION = "verifier-v2"  # v2: each passage shows its page title and section, as the generator sees it
@@ -81,7 +81,7 @@ def check_citations(parsed, passages):
         for c in claim["citations"]:
             if c["chunk_id"] not in passages:
                 claims[i].append(f"cites {c['chunk_id']}, which is not one of the passages")
-            elif not quote_found(c["quote"], passages[c["chunk_id"]]["text"]):
+            elif not quote_found(c["quote"], passage_text(passages[c["chunk_id"]])):
                 claims[i].append(f"the quote {c['quote']!r} is not in {c['chunk_id']} word for word")
     other = [f"related course {i}: {cid} is not one of the passages"
              for i, rc in enumerate(parsed["related_courses"], 1)

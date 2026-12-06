@@ -63,6 +63,10 @@ class VerifierTests(unittest.TestCase):
         self.assertIn("not one of the passages", r["problems"][0])
         self.assertIn("word for word", r["problems"][1])
 
+    def test_quote_from_the_title_passes_the_deterministic_check(self):
+        r = verifier.verify(resp([claim("Course code.", "b#0", "PSY3382 Course")]), PASSAGES, call=FakeGemini([label(1)]))
+        self.assertEqual(r["claims"][0]["deterministic"], [])
+
     def test_related_course_and_conflict_ids_must_be_passages(self):
         related = [{"usc_course": "PSYC 301", "usc_chunk_id": "a#0", "host_course": "SSC2062", "host_chunk_id": "zzz#2"}]
         conflicts = [{"topic": "t", "chunk_ids": ["a#0", "zzz#3"]}]

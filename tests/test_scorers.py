@@ -4,9 +4,12 @@ import unittest
 from evals.scorers import case_pass, citation_check, equivalency_check, quote_found, retrieval_check, score_run, status_check
 
 CHUNKS = {
-    "a#0": {"text": "### **Types of Credit**\n\nBy default, the credit offered will be elective credit if the courses are not approved."},
-    "b#0": {"text": "* Number of major requirements students can fulfill abroad: Four"},
-    "um-course-SSC2062#0": {"text": "SSC2062 Foundations of Cognitive Psychology. The mechanization of thought."},
+    "a#0": {"title": "Academics", "heading_path": ["Types of Credit"], "text": "### **Types of Credit**\n\nBy default, the credit offered will be elective credit if the courses are not approved."},
+    "b#0": {"title": "Cognitive Science", "heading_path": ["Guidelines"], "text": "* Number of major requirements students can fulfill abroad: Four"},
+    "um-course-SSC2062#0": {"title": "SSC2062 Foundations of Cognitive Psychology", "heading_path": ["Course"],
+                            "text": "SSC2062 Foundations of Cognitive Psychology. The mechanization of thought."},
+    "um-course-PSY3382#0": {"title": "PSY3382 Psychedelic Medicine", "heading_path": ["Psychedelic Medicine", "Full course description"],
+                            "text": "## Psychedelic Medicine\n\nLong before Western people tried out psychedelics..."},
 }
 
 
@@ -42,10 +45,23 @@ class QuoteTests(unittest.TestCase):
         self.assertTrue(quote_found("See the [Meet Our Staff]", text))
         self.assertTrue(quote_found("See the Meet Our Staff page", text))
 
+    def test_quote_starting_inside_a_markdown_link(self):
+        # Exp 1b case 5: copied verbatim from the raw text, starting after the link's opening bracket
+        text = "[Apply now! Spring semester 2027](/application/new?course=15&intake=46)\n\nApplication period has ended"
+        quote = "Apply now! Spring semester 2027](/application/new?course=15&intake=46)\n\nApplication period has ended"
+        self.assertTrue(quote_found(quote, text))
+        self.assertFalse(quote_found("Spring semester 2028](/apply) Application period has ended", text))
+
 
 class CitationTests(unittest.TestCase):
     def test_all_valid(self):
         t = trace([claim("Four abroad.", "b#0", "can fulfill abroad: Four")])
+        self.assertEqual(citation_check(t, CHUNKS), (1.0, []))
+
+    def test_quote_from_the_title_the_generator_saw_is_valid(self):
+        # Exp 1b case 6: the course code is only in the title
+        t = trace([claim("PSY3382 is offered.", "um-course-PSY3382#0", "PSY3382 Psychedelic Medicine")],
+                  retrieved=("um-course-PSY3382#0",))
         self.assertEqual(citation_check(t, CHUNKS), (1.0, []))
 
     def test_not_retrieved_and_nonexistent_ids(self):

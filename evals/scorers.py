@@ -3,7 +3,7 @@ Each returns (score, details): score is 1/0 or a fraction, None when the check d
 details say what failed."""
 import re
 
-from navigator.quotes import quote_found
+from navigator.quotes import passage_text, quote_found
 
 HOST_CODE = re.compile(r"\b[A-Z]{3}\d{4}\b")  # Maastricht codes: SSC2062, PSY3312 (USC codes are 'PSYC 301')
 EQUIVALENCE = re.compile(
@@ -21,7 +21,8 @@ def status_check(case, trace):
 
 
 def citation_check(trace, chunks):
-    """Every cited chunk was retrieved (the model saw it); every claim quote is verbatim in its chunk."""
+    """Every cited chunk was retrieved (the model saw it); every claim quote is verbatim in its chunk
+    (title, section or text: what the generator saw)."""
     parsed = trace["parsed"]
     if not parsed:
         return None, []
@@ -37,7 +38,7 @@ def citation_check(trace, chunks):
     for where, cid, quote in refs:
         if cid not in retrieved:
             problems.append(f"{where}: {cid} was not retrieved" + ("" if cid in chunks else " and does not exist"))
-        elif quote is not None and not quote_found(quote, chunks[cid]["text"]):
+        elif quote is not None and not quote_found(quote, passage_text(chunks[cid])):
             problems.append(f"{where}: quote not found in {cid}: {quote!r}")
     return (len(refs) - len(problems)) / len(refs), problems
 

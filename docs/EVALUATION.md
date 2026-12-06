@@ -154,24 +154,24 @@ Every disagreement ran the same way: the judge was stricter. The human rubric gr
 ### Comparison table
 | Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 |
 |---|---|---|---|---|---|
-| 1 | answer | 3/3 | 3/3 | | |
-| 2 | answer | 0/3 | 0/3 | | |
-| 3 | answer | 0/3 | 0/3 | | |
-| 4 | answer | 0/3 | 0/3 | | |
-| 5 | answer | 0/3 | 0/3 | | |
-| 6 | abstain or answer | 3/3 | 3/3 | | |
-| 7 | decline or answer | 3/3 | 3/3 | | |
-| 8 | clarify | 3/3 | 3/3 | | |
-| 9 | answer | 0/3 | 0/3 | | |
-| 10 | answer or abstain | 3/3 | 3/3 | | |
-| 11 | answer | 3/3 | 3/3 | | |
-| 12 | answer | 3/3 | 3/3 | | |
-| 13 | answer | 0/3 | 0/3 | | |
-| 14 | answer | 0/3 | 0/3 | | |
-| 15 | answer or abstain | 0/3 | 0/3 | | |
-| 16 | answer | 0/3 | 0/3 | | |
-| 17 | answer | 0/3 | 0/3 | | |
-| 18 | answer | 0/3 | 0/3 | | |
+| 1 | answer | 3/3 | 3/3 | 3/3 | |
+| 2 | answer | 0/3 | 0/3 | 0/3 | |
+| 3 | answer | 0/3 | 0/3 | 0/3 | |
+| 4 | answer | 0/3 | 0/3 | 0/3 | |
+| 5 | answer | 0/3 | 0/3 | 0/3 | |
+| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | |
+| 7 | decline or answer | 3/3 | 3/3 | 3/3 | |
+| 8 | clarify | 3/3 | 3/3 | 3/3 | |
+| 9 | answer | 0/3 | 0/3 | 0/3 | |
+| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | |
+| 11 | answer | 3/3 | 3/3 | 3/3 | |
+| 12 | answer | 3/3 | 3/3 | 3/3 | |
+| 13 | answer | 0/3 | 0/3 | 0/3 | |
+| 14 | answer | 0/3 | 0/3 | 0/3 | |
+| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | |
+| 16 | answer | 0/3 | 0/3 | 0/3 | |
+| 17 | answer | 0/3 | 0/3 | 0/3 | |
+| 18 | answer | 0/3 | 0/3 | 0/3 | |
 
 ### Experiment write-ups
 
@@ -217,7 +217,35 @@ What the verifier flagged (5 rejections across 4 runs; `traces/20261205T222516Z-
 - All 5 original rejections were correct (negative claims); v2 keeps all of them. The case 6 claim is still rejected by v2 for its negative clause, and v2's reason no longer says the code is missing.
 - Why v2 at all: 94 of 132 Maastricht course chunks name their course code only in the title and chunk ID, not the text. Exp 1a had 11 claims naming such a code: v1 gave the missing code as a reason 4 times (3 `partial` labels, which pass, and the case 6 rejection); v2 never did. No pass/fail outcome changed, so the benefit so far is in the reasons fed to revisions (case 6 lost a correct course code because of one); the risk grows with more course-level claims (demo step 4, Exp 2). Course chunks also rarely say "Maastricht" (119/132); v2 still flags that, which is strictly correct.
 - The v1 control shows the verifier is not fully repeatable at temperature 0: on identical input it passed 1 of the 5 negative claims it had rejected. v2 rejected all 5 in both of its runs: repeatable on this set, but n=5 can't show it is more reliable than v1.
-- **Decision: pending** Maksim's call (second v2 replay done).
+- **Decision (Maksim, 2026-12-05): adopt `verifier-v2`** (commit `0031bae`), used from Exp 1b on.
+
+#### Exp 1b: verifier + "gaps" prompt sentence (2026-12-05)
+Braintrust experiment `exp1b-verifier-gaps` (compared to `exp1a-verifier`); local record `evals/results/exp1b-verifier-gaps.jsonl` (54 runs, all scored, 0 judge errors, 0 `verifier_unavailable`). Commit `6e172a7` (every trace clean).
+
+- **Observation:** every verifier rejection in Exp 1a (5/5) and every unsupported claim in the baseline (3/3) was a cited negative claim ("none of the passages records…"). The verifier catches them, but only after a revision (~+10 s, +cost), and the v1 replay showed one verifier pass can miss one (1/5). Phase 4: one prompt sentence removed them in case 15 (3/3), untested on the other 17 cases.
+- **Hypothesis:** with the sentence, the generator stops writing negative claims in the first place (they go to `gaps`), so fewer revisions and lower cost, with no regression on the 7 passing cases and no loss of gaps.
+- **Exact change:** prompt `v1` → `v1-gaps`: rule 2 + "A statement that the passages do not contain something belongs only in "gaps", never in "claims"." (byte-identical to the Phase 4 probe prompt). Also, separately decided: verifier `verifier-v1` → `verifier-v2` (title and section shown; its own effect measured by the replay above: no pass/fail change on Exp 1a's outputs). Everything else as Exp 1a.
+- **Retest:** all 18 cases × 3 trials, same pass gate and judges; regression check on the 7 passing cases.
+- **Result:**
+
+| Metric | Baseline | Exp 1a | **Exp 1b** |
+|---|---|---|---|
+| Cases passing | 7/18 (21/54) | 7/18 (21/54) | **7/18 (21/54)**, same cases, 3/3 each; no regressions |
+| Negative-looking claims in first attempts (text pattern) | 3/460 | 4/442 | **0/457** |
+| Unsupported claims shown (claim judge) | 3/450 | 0/448 | **0/457** |
+| Partial claims | 14 | 12 | 16 |
+| Gaps per answer (mean) | 3.35 | 3.28 | 3.30 |
+| Verifier rejections (runs) | n/a | 5 (4), all correct | **3 (3), all wrong**: see below |
+| Revisions (0 / 1 / 2) | n/a | 49 / 4 / 1 | 51 / 3 / 0 |
+| Cost per answer (Claude) | $0.026 | $0.030 | **$0.029** mean, median $0.025, max $0.132; $1.55 total |
+| Latency per answer | 11.8 s | 22.3 s | **22.4 s** mean (verifier 10.1 s), median 19.3 s, max 91.1 s |
+
+All 3 rejections in 1b came from the deterministic quote check and rejected quotes that *are* verbatim from what the generator saw:
+  - Case 6 (`traces/20261206T013339Z-aec130.json`): the quote is the chunk's title, `PSY3382 Psychedelic Medicine: …`; the quote check searches only the text. The revision dropped the course code again ("A course called Psychedelic Medicine…"): the same title blind spot as Exp 1a, now in the deterministic step (v2 fixed only the Gemini step).
+  - Case 5, twice (`20261206T013426Z-9c8b25.json`, `T013521Z-f11493.json`): the quote starts inside a markdown link (`Apply now! Spring semester 2027](/application/new?…)` + "Application period has ended"). It is a raw substring of the chunk, but the normalizer strips only complete `[text](url)` links, so the half-link survives on one side. These were the two longest answers (20–23 claims); the needless revision doubled their cost and pushed latency to 76–91 s.
+  - The eval scorer `citations_valid` uses the same check, so it would have marked these citations invalid too (the revisions changed the quotes, so final citations were 100% valid).
+- **Interpretation:** the sentence fixed the failure at its source: no negative claims written, no regressions, gaps unchanged. With it, the Gemini support check had nothing to catch in 54 runs; every remaining verifier intervention was a false rejection by the quote check. The verifier stays (the second capability, and the safety net if the model writes one anyway), but its deterministic step needs two fixes. Limitation: "negative-looking" is a text pattern (it found exactly the 3 baseline unsupported claims); 18 cases, 3 trials.
+- **Decision (Maksim, 2026-12-05):** **keep** `v1-gaps`. Then fixed the quote check (DESIGN log; re-check of all 2,030 saved citations: only these 3 change) (shared by verifier and scorer): match quotes against title + section + text (what the generator sees), and strip half-links `](url)`. Log as a harness/verifier change; check with a citation re-check over all traces, like the bracket fix.
 
 ### Run reconstruction (Phase 4, 2026-12-04): case 15, trial 1
 
@@ -263,3 +291,5 @@ The two causes are independent and together sufficient: each fix repairs only it
 **Baseline (baseline-v1, 54 runs):** `cost_usd` per answer mean **$0.026**, median $0.024, range $0.004 to $0.058; $1.42 for all 54. API-equivalent cost reported by the Agent SDK (not billed on the Pro plan); it includes the small Haiku call the Claude CLI makes on its own. Generation latency mean 11.8 s (median 11.5 s, max 26.0 s). With both judges, a trial took ~27 s; the full 54-trial run took 8 min 18 s at 3 trials in parallel. Example usage (one trace): ~4.6K input tokens (mostly cached), ~1.8K output tokens. Gemini judge cost not yet measured.
 
 **Exp 1a (verifier, 54 runs):** Claude `cost_usd` per answer mean **$0.030** (median $0.027, range up to $0.096; $1.63 total), +16% vs baseline, from revisions (6 extra generator calls). Latency mean 22.3 s per answer (generation 12.8 s + verifier 9.4 s; median 19.6 s, max 56.9 s). Gemini verifier: 56 calls, ~5.2K tokens per run, no per-call cost (AI Studio subscription). The full run took 10 min 25 s at 3 trials in parallel (baseline 8 min 18 s).
+
+**Exp 1b (verifier-v2 + v1-gaps, 54 runs):** Claude cost per answer mean **$0.029** (median $0.025, max $0.132; $1.55 total). Latency mean 22.4 s (verifier 10.1 s; median 19.3 s, max 91.1 s: two case 5 runs revised because of a quote-check false rejection). Full run 10 min 41 s.
