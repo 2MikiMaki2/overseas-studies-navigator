@@ -59,6 +59,24 @@ class HybridTests(unittest.TestCase):
         ranked, info = r.retrieve("housing", 2)
         self.assertEqual((ranked, info), (r.search("housing", 2), {"method": "bm25"}))
 
+    def test_parallel_threads_share_one_client(self):
+        # Exp 3b: two clients created at once -> the discarded one was closed while in use (BM25 fallbacks)
+        import sys, threading, time, types
+        created = []
+
+        class Client:
+            def __init__(self):
+                time.sleep(0.05)  # widen the race window
+                created.append(self)
+        fake_genai = types.SimpleNamespace(Client=Client)
+        mods = {"google": types.SimpleNamespace(genai=fake_genai), "google.genai": fake_genai,
+                "dotenv": types.SimpleNamespace(load_dotenv=lambda: None)}
+        with mock.patch.dict(sys.modules, mods), mock.patch.object(embeddings, "_client", None):
+            threads = [threading.Thread(target=embeddings._gemini) for _ in range(8)]
+            for t in threads: t.start()
+            for t in threads: t.join()
+        self.assertEqual(len(created), 1)
+
     def test_index_round_trip_and_mismatch(self):
         fake = lambda texts, task: np.eye(len(texts), 5, dtype=np.float32)
         with tempfile.TemporaryDirectory() as d, mock.patch.object(embeddings, "embed", side_effect=fake):

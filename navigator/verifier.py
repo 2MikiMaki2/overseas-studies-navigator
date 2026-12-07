@@ -6,6 +6,7 @@ passes and is logged. Distinct from the eval judge (evals/judges.py): different 
 because every product run must be a real check."""
 import json
 import re
+import threading
 import time
 
 from .prompts import section
@@ -45,7 +46,7 @@ class VerifierUnavailable(Exception):
     """The semantic check could not run or returned unusable output: no answer may be shown."""
 
 
-_client = None
+_client, _lock = None, threading.Lock()  # one client for all threads (see embeddings._gemini)
 
 
 def call_gemini(system, user, retries=4):
@@ -53,11 +54,12 @@ def call_gemini(system, user, retries=4):
     Imports are lazy so the pipeline works without google-genai when the verifier is off."""
     global _client
     from google.genai import errors, types
-    if _client is None:
-        from dotenv import load_dotenv
-        from google import genai
-        load_dotenv()
-        _client = genai.Client()  # reads GEMINI_API_KEY
+    with _lock:
+        if _client is None:
+            from dotenv import load_dotenv
+            from google import genai
+            load_dotenv()
+            _client = genai.Client()  # reads GEMINI_API_KEY
     config = types.GenerateContentConfig(system_instruction=system, temperature=0,
                                          response_mime_type="application/json")
     for attempt in range(retries + 1):

@@ -1,6 +1,7 @@
 """Gemini embeddings for hybrid retrieval (Exp 3). Chunk vectors are computed once per corpus folder and saved next to
 its chunks (`embeddings-<model>.npz`); a question is embedded when it is asked.
     python -m navigator.embeddings      # build the index for the latest snapshot and the planted test pages"""
+import threading
 import time
 from pathlib import Path
 
@@ -8,16 +9,20 @@ import numpy as np
 
 MODEL = "gemini-embedding-001"  # text-only model with task types (gemini-embedding-2 is multimodal, prefix-based)
 BATCH = 50
-_client = None
+_client, _lock = None, threading.Lock()
 
 
 def _gemini():
+    """One shared client, created once. The lock matters: parallel trials (and Streamlit) call this from several
+    threads; without it two threads could each create a client, and the discarded one is closed while still in use
+    ("Cannot send a request, as the client has been closed": 3 BM25 fallbacks in Exp 3b)."""
     global _client
-    if _client is None:  # lazy: the pipeline works without google-genai when retrieval is BM25 only
-        from dotenv import load_dotenv
-        from google import genai
-        load_dotenv()
-        _client = genai.Client()  # reads GEMINI_API_KEY
+    with _lock:
+        if _client is None:  # lazy: the pipeline works without google-genai when retrieval is BM25 only
+            from dotenv import load_dotenv
+            from google import genai
+            load_dotenv()
+            _client = genai.Client()  # reads GEMINI_API_KEY
     return _client
 
 

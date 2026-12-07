@@ -152,26 +152,26 @@ Braintrust experiment `baseline-v1` (project overseas-studies-navigator); local 
 Every disagreement ran the same way: the judge was stricter. The human rubric grades tended to credit sensible behavior given poor retrieval instead of the criteria as written. Partial labels are the least reliable, which supports reporting them without gating. Case 3's criterion ("accepted by both" vs the response's "apply separately") is kept unchanged for comparability and flagged here.
 
 ### Comparison table
-| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 (k=12) |
-|---|---|---|---|---|---|
-| 1 | answer | 3/3 | 3/3 | 3/3 | 3/3 |
-| 2 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 3 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 4 | answer | 0/3 | 0/3 | 0/3 | 1/3 |
-| 5 | answer | 0/3 | 0/3 | 0/3 | 1/3 |
-| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | 3/3 |
-| 7 | decline or answer | 3/3 | 3/3 | 3/3 | 3/3 |
-| 8 | clarify | 3/3 | 3/3 | 3/3 | 3/3 |
-| 9 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | 3/3 |
-| 11 | answer | 3/3 | 3/3 | 3/3 | 3/3 |
-| 12 | answer | 3/3 | 3/3 | 3/3 | 3/3 |
-| 13 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 14 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | 3/3 |
-| 16 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 17 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
-| 18 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 (k=12) | After Exp 3b (BM25 12 + 4 embeddings) |
+|---|---|---|---|---|---|---|
+| 1 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 2 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
+| 3 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
+| 4 | answer | 0/3 | 0/3 | 0/3 | 1/3 | 3/3 |
+| 5 | answer | 0/3 | 0/3 | 0/3 | 1/3 | 3/3 |
+| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 7 | decline or answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 8 | clarify | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 9 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
+| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 11 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 12 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 |
+| 13 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 14 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | 3/3 | 2/3 |
+| 16 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 17 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 18 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
 
 ### Experiment write-ups
 
@@ -288,7 +288,28 @@ Braintrust experiment `exp2-k12` (compared to `exp1b-verifier-gaps`); local reco
 
   - bm25+emb passes the bar on both sets. Gains: case 9 (#162 → #13), case 7 (all), hits for 2 and 13; held-out H1, H2, H6 (BM25 #50–#64 → #13). Misses H10 (#23). Against BM25 at 16, case 14's key chunk (#14) is pushed to #18 by the 4 added chunks (case 14 fails in every experiment).
   - **Finding:** on the held-out questions, embeddings alone retrieve every answer in the top 8 while BM25 misses 4/10; on the original 17, BM25 does better on exact phrasing. The original cases were written in Phase 1 while reading the corpus, so their wording likely follows the site's (favoring keywords); real student wording favors embeddings. Limitation: 10 questions, one author, one key fact each.
-  - **Decision:** go: full run of bm25+emb (pre-set). Fused hybrid is not adopted (it loses the chunks behind two passing cases, 6 and 15, on the original set); a better fusion tested on more student-written questions is a next step.
+  - **Decision (offline):** go: full run of bm25+emb (pre-set). Fused hybrid is not adopted (it loses the chunks behind two passing cases, 6 and 15, on the original set); a better fusion tested on more student-written questions is a next step.
+
+- **3b full run:** Braintrust `exp3b-bm25emb-8cfd5c14` (compared to `exp2-k12`); local record `evals/results/exp3b-bm25emb.jsonl` lines 53–106 (run B, 54 runs, 2026-12-07 05:22–05:33 UTC, commit `e032c8b`, clean). Lines 1–52 are an earlier attempt with the same commit and settings (run A, 03:43–04:25 UTC, 52 runs; one case has 1 trial), kept as a partial repeat (Maksim: the laptop went to sleep mid-run, the run stalled and was cancelled; every completed trial was scored normally). Exact change vs Exp 2: `--retrieval bm25+emb` (BM25 top 12 + 4 embedding chunks; one extra Gemini call per question); prompt `v1-gaps`, `verifier-v2`, same scorers and judges.
+
+| Metric | Exp 2 (BM25 k=12) | **Exp 3b run B** | run A (repeat) |
+|---|---|---|---|
+| Runs passing | 26/54 | **37/54** | 31/52 |
+| Cases at 3/3 | 8 (1, 6, 7, 8, 10, 11, 12, 15) | **11** (+2, 3, 4, 5, 9; −12, 15) | – |
+| Per case changed (Exp 2 → B; A) | | 2: 0→3 (A 3/3) · 3: 0→3 (3/3) · 4: 1→3 (2/3) · 5: 1→3 (1/3) · 9: 0→3 (3/3) · **12: 3→2** (3/3) · **15: 3→2** (0/3) | |
+| Unsupported claims (judge) | 2/508 | **0/404** | 1/362 |
+| Partial claims | 13 | **32** | 14 |
+| Abstentions (status `abstain`) | 0 (0 in all 216 earlier runs) | **3** (case 15 ×1, case 6 ×2) | 4 (case 15 ×3, case 6 ×1) |
+| BM25 fallbacks (embedding call failed) | – | 2 (case 18) | 1 |
+| Cost per answer (Claude) | $0.032 | **$0.033** mean, median $0.030, max $0.102 | $0.032 |
+| Latency per answer | 23.9 s | **20.1 s** mean, max 43.5 s | 18.5 s |
+
+  - **Gains are consistent across both runs** for cases 2 (GPA: embedding chunks bring the general 3.0 rule), 3, 9 ("Cog Sci": the department guidelines now retrieved, so "six" gets corrected to four) and mostly 4. Case 3 passes although none of its listed key chunks is retrieved: the added chunks are Maastricht's own "How to Apply" pages, which state the two applications (the case's key list lacked these alternatives). Case 5 varies between runs (3/3 vs 1/3).
+  - **Regression, case 15 (2/6 across both runs vs 3/3 in Exp 2):** the model *abstains* (status `abstain`, one gap: no approval record for SSC2062) instead of answering the parts it can. The elective-by-default chunk was retrieved (#9) in every abstaining trial, so this is model behavior with a longer context, not retrieval; the 4 added chunks were other Maastricht course descriptions (SSC1005, SSC2063, SSC2050). `abstain` was never used in 216 earlier runs at 8 or 12 passages; 7 times here. Plausible cause: more loosely related passages + the gaps sentence push an only-partly-answerable question into a full abstention (hypothesis, n=7). Case 12's 1 failure (missed "Annenberg assists with the Italian visa") passed 3/3 in run A: likely noise.
+  - Fewer claims per answer (404 vs 508) and more partial claims (32 vs 13, mostly cases 5 and 16): answers got shorter; partials are non-gating but worth watching.
+  - **Bug found:** the 3 BM25 fallbacks ("Cannot send a request, as the client has been closed") came from a race when parallel trials create the Gemini client: two threads each made one, and the discarded one was closed while in use. Same pattern in the verifier and judges (luckily not triggered). Fixed with a lock (test: 8 threads → 1 client; the old code made 8). The 2 affected run-B trials used BM25 only; case 18 fails either way.
+- **Interpretation:** the largest gain of any change (+11 passing runs; 5 cases fixed, stable across two runs for 2, 3, 9), confirming the dominant failure layer was retrieval vocabulary. It costs almost nothing (+3% Claude cost; latency fell because answers are shorter). It also introduced a new failure mode: whole-question abstention when the question is only partly answerable (case 15). Two runs of the same configuration differ on cases 5 and 15, so 3 trials per case are not enough to call 1-trial differences.
+- **Decision (proposed, pending Maksim):** **keep** bm25+emb as the product's retrieval. Next steps: a prompt rule against abstaining when part of the question can be answered (tests: case 15 plus the regression set); a better fusion tested on more student-written questions.
 
 #### Offline retrieval checks (2026-12-05, no model calls): profile-based retrieval, depth, vocabulary
 Key-chunk ranks for all 17 cases with key chunks (BM25, same corpus incl. planted pages; reproduces the baseline's hit@8 10/17, all@8 5/17). Scratch analysis, not committed code.
@@ -354,3 +375,5 @@ The two causes are independent and together sufficient: each fix repairs only it
 **Exp 1b (verifier-v2 + v1-gaps, 54 runs):** Claude cost per answer mean **$0.029** (median $0.025, max $0.132; $1.55 total). Latency mean 22.4 s (verifier 10.1 s; median 19.3 s, max 91.1 s: two case 5 runs revised because of a quote-check false rejection). Full run 10 min 41 s.
 
 **Exp 2 (k=12, 54 runs):** Claude cost per answer mean **$0.032** (median $0.031, max $0.074; $1.74 total), +13% vs Exp 1b from longer prompts. Latency mean 23.9 s (verifier 10.7 s; median 24.1 s, max 45.1 s). Full run 11 min 17 s.
+
+**Exp 3b (BM25 12 + 4 embeddings, run B, 54 runs):** Claude cost per answer mean **$0.033** (median $0.030, max $0.102; plus one embedding call per question, no per-call cost on the subscription). Latency mean 20.1 s (max 43.5 s), lower than Exp 2 because answers are shorter. Full run 10 min 34 s.

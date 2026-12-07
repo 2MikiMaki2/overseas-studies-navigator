@@ -3,6 +3,7 @@ and the case rubric. Temperature 0, reason before verdict. Responses are cached 
 evidence), so re-scoring never repeats a call."""
 import hashlib
 import json
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,7 +51,7 @@ Grade content, not style or length: a longer response is not better. Extra corre
 
 Return JSON: {"requirements": [{"requirement": "...", "reason": "...", "met": true|false}], "verdict": "pass"|"fail"}"""
 
-_client = None
+_client, _lock = None, threading.Lock()  # one client for all threads (see navigator.embeddings._gemini)
 
 
 def call_gemini(system, user, retries=4):
@@ -61,9 +62,10 @@ def call_gemini(system, user, retries=4):
     path = CACHE / f"{key}.json"
     if path.exists():
         return json.loads(path.read_text())["raw"], path
-    if _client is None:
-        load_dotenv()
-        _client = genai.Client()  # reads GEMINI_API_KEY
+    with _lock:
+        if _client is None:
+            load_dotenv()
+            _client = genai.Client()  # reads GEMINI_API_KEY
     config = types.GenerateContentConfig(system_instruction=system, temperature=0,
                                          response_mime_type="application/json")
     for attempt in range(retries + 1):
