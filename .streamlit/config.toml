@@ -1,0 +1,5 @@
+[server]
+address = "localhost"  # the generator runs on a personal Pro login: never reachable from the network
+
+[browser]
+gatherUsageStats = false

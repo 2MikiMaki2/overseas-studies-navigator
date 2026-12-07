@@ -35,10 +35,12 @@ Read a doc only when the task needs it. Don't load them all every session.
 - If scope or design changes, update `DESIGN.md` and note the reason; the memo must explain pivots against `docs/proposal.pdf`.
 
 ## Repo layout
-`scraper/` fetch pages → dated markdown · `corpus/` snapshots + chunks · `navigator/` retrieval, prompts, generator, pipeline (verifier from Exp 1) · `evals/` cases (`cases.json`), planted test pages (`planted/`), scorers, Gemini judges, harness, Braintrust runner (`run_eval.py`), diagnostic probes (`probe.py`), `results/` (JSONL per experiment, judge cache, retrieval ranks), `calibration/` (judge calibration) · `traces/` JSON per run · `tests/` offline tests · `scripts/` smoke tests and utilities · `app.py` Streamlit UI (Phase 6).
+`scraper/` fetch pages → dated markdown · `corpus/` snapshots + chunks · `navigator/` retrieval, prompts, generator, pipeline (verifier from Exp 1) · `evals/` cases (`cases.json`), planted test pages (`planted/`), scorers, Gemini judges, harness, Braintrust runner (`run_eval.py`), diagnostic probes (`probe.py`), `results/` (JSONL per experiment, judge cache, retrieval ranks), `calibration/` (judge calibration) · `traces/` JSON per run · `tests/` offline tests · `scripts/` smoke tests and utilities · `app.py` Streamlit UI.
 
 ## Commands
 - Activate env: `source .venv/bin/activate` (Python 3.13)
+- Install: `pip install -r requirements.txt` (a full `pip freeze`; regenerate it after adding a package). The scraper also needs `playwright install chromium`.
+- App: `streamlit run app.py` (localhost only; runs `pipeline.PRODUCT`)
 - Smoke tests: `python scripts/smoke_claude.py`, `python scripts/smoke_gemini.py`
 - Corpus: `python scraper/fetch.py` (new dated snapshot; `--only ID ...` for some sources), then `python scraper/chunk.py` (writes `chunks.jsonl` into the latest snapshot folder). Sources are in `corpus/sources.json`.
 - Retrieval check: `python scripts/search.py "question" -k 8`

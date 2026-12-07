@@ -64,3 +64,12 @@ One entry per significant session: what was done, what worked or failed, decisio
 - **Next steps for the memo:** profile filtering by audience metadata with a second major (cross-major leak probes); prompt rule against whole-question abstention (case 15); better retrieval fusion tested on more student-written questions; a question-answered check; comparing verifier models; capping Gemini thinking to cut verifier latency.
 - **Evidence:** `evals/results/` (`exp1a-verifier`, `exp1b-verifier-gaps`, `exp2-k12`, `exp3b-bm25emb` (runs A and B), `replay-exp1a-verifier`, `retrieval_exp3*.txt`, `retrieval_heldout.txt`), traces `20261205T06*` onward; Braintrust experiments of the same names (14-day retention).
 
+## 2026-12-06 · Phase 6: UI
+
+- **Did:** `app.py` (profile sidebar saved to gitignored `profile.json`, cited claims, side-by-side courses, conflicts, gaps, abstain/clarify/decline/unavailable states, stage progress), `PRODUCT` dict, `on_stage` hook and `source` field in the pipeline, two message fixes in `render.py`, localhost-only Streamlit config, `tests/test_app.py` (74 tests pass at this checkpoint).
+- **Live:** 5 demo questions through the real app. Cases 13 and 17 still fail (key chunks missing from retrieval); the course table compares titles only; "which programs fit my major?" gives no program list. Table and costs in `docs/EVALUATION.md`.
+- **Found:** conflict topics are unverified model prose and show factual statements; a single question costs about $0.05, not the $0.033 eval mean (prompt-cache effect).
+- **Failed / fixed:** my app test stacked two fake pipelines (2 false failures); the first screenshot showed repeated citation markers and a garbled conflict sentence.
+- **After review:** "How this answer was made" panel, `traces/candidate_gaps.jsonl`, links-only conflicts, readable PDF names, passage-table columns reordered (ranks were off screen). `requirements.txt` was missing braintrust and others (openpyxl wasn't installed at all): now the full freeze; a fresh environment installed it, passed 77 tests and ran the app live.
+- **Next:** Phase 7 (memo, rehearsal). README setup instructions still to write.
+- **Evidence:** traces `20261207T0629*` to `T0650*` (`source: app`); `traces/candidate_gaps.jsonl`.

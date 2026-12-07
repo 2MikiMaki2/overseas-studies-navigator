@@ -91,6 +91,7 @@ Each experiment is written up with six fields: observation, hypothesis, exact ch
 Implemented in `navigator/pipeline.py` (baseline, Phase 2). Fields: `run_id` (UTC timestamp + random suffix), `timestamp`, `git_commit` + `git_dirty`, `snapshot`, `config` (`k`, `retrieval`, `profile_filter`, `verifier`, `model_requested`, `prompt_version`), `model_reported` (list), `profile`, `question`, `retrieved` (rank, chunk_id, score), `prompt` (full `system` and `user` text), `raw_output`, `parsed` (or null), `validation_error`, `generator_error`, `verifier` (null in baseline; per-claim pass/fail + reason from Exp 1), `revisions`, `outcome`, `gaps`, `usage`, `cost_usd` (API-equivalent, not billed on Pro), `duration_ms`.
 Outcome: `answer | abstain | clarify | decline | invalid_output | generator_error` (Exp 1 adds `verifier_unavailable`).
 **Exp 1 additions (verifier on, `navigator/verifier.py`):** `config` adds `verifier_model`, `verifier_prompt_version`, `revision_version`, `max_revisions`. `attempts` lists every generation (user message, raw output, parsed, validation error, verifier result, usage, cost, duration); `verifier` has one entry per attempt (per claim: deterministic problems, Gemini support + equivalency labels, reason, passed; plus the problems fed back for revision), or `{"error": ...}` when the verifier was unavailable. Top level: `raw_output` and `validation_error` are the final attempt's; `parsed` is what the student sees (the verified response, the fixed abstention after 2 failed revisions, or null); `unverified_abstention` marks that fixed abstention; `cost_usd` and `duration_ms` add up all generator calls (`duration_ms` is still generator time only); `verifier_ms` and `verifier_usage` (Gemini token counts) cover the verifier; `usage` is the first generation's. With the verifier off, the trace is unchanged from the baseline apart from `null` values for these fields.
+**Phase 6 addition:** runs made through the Streamlit app carry `"source": "app"`. Eval, probe and CLI traces have no `source` field. App runs are demo traffic, not experiment evidence. The app also appends to `traces/candidate_gaps.jsonl` (one line per answer with something missing: `kind` = `not_found` | `partial` | `failed_verification`, `run_id`, `timestamp`, `snapshot`, `question`, `gaps`). `not_found` means not in the passages searched, which can be a retrieval miss rather than something unpublished.
 The full prompt is mandatory: run reconstruction must work from the trace file alone.
 
 ## Results
@@ -377,3 +378,23 @@ The two causes are independent and together sufficient: each fix repairs only it
 **Exp 2 (k=12, 54 runs):** Claude cost per answer mean **$0.032** (median $0.031, max $0.074; $1.74 total), +13% vs Exp 1b from longer prompts. Latency mean 23.9 s (verifier 10.7 s; median 24.1 s, max 45.1 s). Full run 11 min 17 s.
 
 **Exp 3b (BM25 12 + 4 embeddings, run B, 54 runs):** Claude cost per answer mean **$0.033** (median $0.030, max $0.102; plus one embedding call per question, no per-call cost on the subscription). Latency mean 20.1 s (max 43.5 s), lower than Exp 2 because answers are shorter. Full run 10 min 34 s.
+
+**Live app runs (Phase 6, 2026-12-06, 5 single questions, product settings):** Claude cost $0.046, $0.053, $0.049, $0.064 and $0.034 (the last an abstention). None revised. These are higher than the Exp 3b mean because a one-off question writes the prompt cache, while repeated eval trials often read it: for cases 13 and 17, eval trials that read the cache cost $0.022 to $0.035 and trials that wrote it $0.047 to $0.056. 
+**Report both numbers in the memo (Maksim):**
+- **$0.033 per answer**, the eval average (Exp 3b run B) with a mostly warm prompt cache: 34 of 54 trials read it (mean $0.024), the other 20 wrote it (mean $0.050).
+- **About $0.05 for a single live question** with a cold cache (5 live runs, mean $0.049).
+
+A question repeated within the cache's lifetime is cheaper again (rehearsal repeats: $0.031 for the course question, $0.003 for the bus pass), so rehearsal costs understate a first-time question.
+
+### Live demo check (Phase 6, 2026-12-06)
+Five demo questions through the app (profile: the `cogsci` test profile). Not an experiment: one run each, nothing changed in the pipeline.
+
+| Question | Outcome | Observation | Trace (`traces/20261207T…`) |
+|---|---|---|---|
+| Which programs fit my major? | answer + gaps | No program list; opens with one student's CUHK anecdote; no GPA minimum | `062957Z-4dd646` |
+| What are the CPA steps, and who signs it? (case 13) | answer | Judge: **fail** (READ and LIST steps missing; no "departmental faculty" reason). 2 of 4 key chunks retrieved | `063024Z-5d431f` |
+| Which advisor do I contact for what? (case 17) | answer | Judge: **fail** (none of the three advisor roles stated as required). 0 of 3 key chunks retrieved | `063058Z-a4e786` |
+| Which Maastricht courses could count toward Flex Core Tier 1? | answer + table | No equivalency asserted, but no Maastricht course description was retrieved, so the pairing rests on titles | `063127Z-d51d65` |
+| How much does a monthly bus pass cost in Maastricht? | abstain | Correct abstention, 6 s in the browser | `063134Z-d37cf0` |
+
+**Unverified text seen live:** conflict topics are free model prose that the verifier never checks. Two of the five answers showed one containing factual statements (grading rules in `063127Z-d51d65`, form submission steps in `063024Z-5d431f`). Fixed the same day: the app and CLI now show only the source links. **Still unchecked and shown:** gaps, decline reasons, clarifying questions and the course names in the side-by-side table (limitation for the memo).

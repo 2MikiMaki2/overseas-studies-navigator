@@ -5,9 +5,15 @@ from .retrieval import load_chunks
 EQUIV_LABEL = "Related courses to discuss with your advisor. This is not an approved equivalency."
 
 
+def checked_titles(trace, chunks_by_id):
+    """Unique page titles of the retrieved passages, in rank order."""
+    return list(dict.fromkeys(chunks_by_id[r["chunk_id"]]["title"] for r in trace["retrieved"]
+                              if r["chunk_id"] in chunks_by_id))
+
+
 def render(trace, chunks_by_id):
     """chunks_by_id: {chunk_id: chunk}. Citations to IDs outside it render as [unknown source]."""
-    snap, k, outcome = trace["snapshot"], trace["config"]["k"], trace["outcome"]
+    snap, n, outcome = trace["snapshot"], len(trace["retrieved"]), trace["outcome"]  # n can exceed k (bm25+emb)
     out = []
     if outcome == "verifier_unavailable":
         return "Couldn't verify an answer right now, so none is shown. Please try again in a moment."
@@ -15,8 +21,6 @@ def render(trace, chunks_by_id):
         why = trace.get("generator_error") or trace.get("validation_error")
         return f"No answer shown ({outcome}): {why}"
     p = trace["parsed"]
-    checked = [chunks_by_id[r["chunk_id"]]["title"] for r in trace["retrieved"] if r["chunk_id"] in chunks_by_id]
-    checked = list(dict.fromkeys(checked))  # unique titles, rank order
 
     if outcome == "clarify":
         out.append(p["clarifying_question"])
@@ -42,13 +46,17 @@ def render(trace, chunks_by_id):
         for rc in p["related_courses"]:
             out.append(f"| {rc['usc_course']} {marker(rc['usc_chunk_id'])} | {rc['host_course']} {marker(rc['host_chunk_id'])} |")
     for cf in p["conflicts"]:
-        out += ["", f"Sources disagree on {cf['topic']}: " + " vs ".join(marker(c) for c in cf["chunk_ids"])]
+        # only the links: the model's description of the disagreement is not verified
+        out += ["", "These sources may disagree: " + " and ".join(marker(c) for c in cf["chunk_ids"])]
     if outcome == "abstain":
-        out.append(f"Not found in sources (checked {k} passages from snapshot {snap}).")
+        # a failed verification is not the same as "the sources don't say"
+        out.append(f"Couldn't verify an answer (checked {n} passages from snapshot {snap})."
+                   if trace.get("unverified_abstention") else
+                   f"Not found in sources (checked {n} passages from snapshot {snap}).")
         out += [f"- {g}" for g in p["gaps"]]
-        out.append("Passages checked: " + "; ".join(checked))
+        out.append("Passages checked: " + "; ".join(checked_titles(trace, chunks_by_id)))
     elif p["gaps"]:
-        out += ["", f"Not found in sources (checked {k} passages from snapshot {snap}):"]
+        out += ["", f"Not found in sources (checked {n} passages from snapshot {snap}):"]
         out += [f"- {g}" for g in p["gaps"]]
     if sources:
         out += ["", "Sources:"]

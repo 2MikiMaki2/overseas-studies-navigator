@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TRACES = ROOT / "traces"
 K = 8
 MAX_REVISIONS = 2
+# What the app and navigator.ask run. run()'s own defaults stay the baseline so old runs remain reproducible.
+PRODUCT = dict(k=12, retrieval="bm25+emb", verify=True, prompt_version="v1-gaps")
 UNVERIFIED = {"status": "abstain", "claims": [], "related_courses": [], "conflicts": [], "clarifying_question": None,
               "declined": None, "gaps": ["No answer could be verified against the sources, so none is shown. "
                                          "Please ask your study abroad advisor."]}
@@ -41,11 +43,15 @@ def get_retriever(snapshot=None, method="bm25"):
 
 
 def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None,
-        verify=False, check=verifier.verify, prompt_version=prompts.PROMPT_VERSION, retrieval="bm25"):
+        verify=False, check=verifier.verify, prompt_version=prompts.PROMPT_VERSION, retrieval="bm25",
+        on_stage=lambda stage: None, source=None):
     """Returns (trace dict, trace path). `generate` and `check` are injectable so tests run without models;
     `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus).
     verify=False is the baseline: one generation, schema check only. verify=True (Exp 1): every claim is verified;
-    a failing response is revised up to MAX_REVISIONS times, then the whole answer abstains."""
+    a failing response is revised up to MAX_REVISIONS times, then the whole answer abstains.
+    `on_stage` is told "retrieving", "generating", "verifying" or "revising" (for progress display only).
+    `source` marks where a run came from (the app passes "app"); without it the trace has no such field."""
+    on_stage("retrieving")
     ret = retriever or get_retriever(snapshot, retrieval)
     snapshot = ret.chunks[0]["snapshot"]
     ranked, rinfo = ret.retrieve(question, k)  # query = the question only; the profile is NOT used for retrieval
@@ -55,6 +61,7 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
 
     attempts, message, final, unverified = [], user, None, False
     for _ in range(1 + (MAX_REVISIONS if verify else 0)):
+        on_stage("revising" if attempts else "generating")
         gen = generate(system, message)
         att = {"user": message, "raw_output": gen["raw_output"], "parsed": None, "validation_error": None,
                "generator_error": gen["error"], "verifier": None,
@@ -72,6 +79,7 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         if resp is None:
             problems = [f"The response is not valid: {att['validation_error']}"]
         else:
+            on_stage("verifying")
             try:
                 att["verifier"] = check(att["parsed"], passages)
             except verifier.VerifierUnavailable as e:
@@ -98,6 +106,7 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         "run_id": now.strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(3),
         "timestamp": now.isoformat(),
         "git_commit": commit, "git_dirty": dirty,
+        **({"source": source} if source else {}),
         "snapshot": snapshot,
         "config": {"k": k, "retrieval": rinfo["method"], "profile_filter": False, "verifier": verify,
                    **({"retrieval_requested": retrieval, "embedding_model": embeddings.MODEL,
