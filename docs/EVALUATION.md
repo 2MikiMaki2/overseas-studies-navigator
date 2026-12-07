@@ -274,6 +274,22 @@ Braintrust experiment `exp2-k12` (compared to `exp1b-verifier-gaps`); local reco
 - **Interpretation:** more context fixed the failure Phase 4 diagnosed (case 15) and partly two others, at +13% cost and +1.5 s. The remaining failures are mostly retrieval that depth alone won't fix (key chunks at #15 to #250: vocabulary and ranking, the target of hybrid retrieval) plus model behavior with full context (case 5 hedging, case 16 test design). The two verifier–judge disagreements show the two Gemini checks are not identical: as answers get longer, borderline claims appear on which they split.
 - **Decision (proposed, pending Maksim):** **keep** k=12.
 
+#### Exp 3: embeddings in retrieval (2026-12-06; offline checks, full run pending)
+- **Observation:** after Exp 2, most failures still miss a key chunk, many from vocabulary mismatch ("CPA" never appears in the corpus; "Cog Sci" vs "Cognitive Science"; case 9's key chunk at BM25 #162).
+- **Hypothesis:** adding semantic (embedding) retrieval finds chunks whose wording differs from the question, without losing what keyword search finds.
+- **3a, fused hybrid (pre-set design: BM25 + `gemini-embedding-001`, RRF constant 60, k=12; bar: all@12 improves and no hit is lost):** `evals/results/retrieval_exp3.txt`. all@12 6/17 vs BM25 7/17; case 6 lost its only key chunk (#2 → #18), case 15's rule #9 → #40. **No-go by the bar; no Claude run.** BM25 and embeddings fail on different questions; fusion averages a #1 and a #162 into ~#14.
+- **3b, "bm25+emb" (BM25 top 12 unchanged + the embeddings' best 4 new chunks; designed after seeing 3a, so tested on a held-out set):** 10 questions written by Maksim without looking at the corpus (`evals/retrieval_heldout.json`; key chunks found by searching chunk text, with alternatives for chunks stating the same fact). Bar (set before the check): all@16 beats BM25 at the same 16 passages on both sets, and nothing BM25's top 12 finds is lost. `evals/results/retrieval_exp3b.txt`, `retrieval_heldout.txt`.
+
+| Set, k=16 (k=12 for "current") | BM25 top 12 (current) | BM25 top 16 | Embeddings | Fused hybrid | **bm25+emb** |
+|---|---|---|---|---|---|
+| Original 17: hit / all | 10 / 7 | 12 / 7 | 15 / 7 | 15 / 8 | **14 / 9** |
+| Held-out 10: hit = all | 6 | 6 | 10 | 10 | **9** |
+| Held-out 10 at k=8 / 12 | – | 6 / 6 | 10 / 10 | 6 / 10 | – |
+
+  - bm25+emb passes the bar on both sets. Gains: case 9 (#162 → #13), case 7 (all), hits for 2 and 13; held-out H1, H2, H6 (BM25 #50–#64 → #13). Misses H10 (#23). Against BM25 at 16, case 14's key chunk (#14) is pushed to #18 by the 4 added chunks (case 14 fails in every experiment).
+  - **Finding:** on the held-out questions, embeddings alone retrieve every answer in the top 8 while BM25 misses 4/10; on the original 17, BM25 does better on exact phrasing. The original cases were written in Phase 1 while reading the corpus, so their wording likely follows the site's (favoring keywords); real student wording favors embeddings. Limitation: 10 questions, one author, one key fact each.
+  - **Decision:** go: full run of bm25+emb (pre-set). Fused hybrid is not adopted (it loses the chunks behind two passing cases, 6 and 15, on the original set); a better fusion tested on more student-written questions is a next step.
+
 #### Offline retrieval checks (2026-12-05, no model calls): profile-based retrieval, depth, vocabulary
 Key-chunk ranks for all 17 cases with key chunks (BM25, same corpus incl. planted pages; reproduces the baseline's hit@8 10/17, all@8 5/17). Scratch analysis, not committed code.
 
