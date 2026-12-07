@@ -100,6 +100,25 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(seen, [prompts.SYSTEM_PROMPTS["v1-gaps"]] * 2)
         self.assertIn('never in "claims"', seen[0])
 
+    def test_trace_records_hybrid_retrieval_and_fallback(self):
+        chunks = pipeline.get_retriever().chunks[:3]
+
+        class Fake:
+            def __init__(self, info):
+                self.chunks, self.info = chunks, info
+
+            def retrieve(self, question, k):
+                return [(0.03, c) for c in chunks], self.info
+        hybrid = {"method": "hybrid", "ranks": [{"bm25": 1, "dense": 4}, {"bm25": 9, "dense": 1}, {"bm25": 2, "dense": 2}]}
+        with tempfile.TemporaryDirectory() as d:
+            t, _ = pipeline.run("q", {}, generate=FakeGen(ANSWER), trace_dir=d, retriever=Fake(hybrid), retrieval="hybrid")
+            self.assertEqual((t["config"]["retrieval"], t["retrieved"][1]["dense"], t["retrieval_error"]), ("hybrid", 1, None))
+            self.assertEqual(t["config"]["rrf_k"], 60)
+            t, _ = pipeline.run("q", {}, generate=FakeGen(ANSWER), trace_dir=d, retriever=Fake(
+                {"method": "bm25-fallback", "error": "503"}), retrieval="hybrid")
+            self.assertEqual((t["config"]["retrieval"], t["retrieval_error"]), ("bm25-fallback", "503"))
+            self.assertNotIn("dense", t["retrieved"][0])
+
     def test_generator_error_during_revision(self):
         t = self.run_loop(FakeGen(ANSWER, RuntimeError("usage limit")), check("fail"))
         self.assertEqual((t["outcome"], t["revisions"], t["parsed"]), ("generator_error", 1, None))

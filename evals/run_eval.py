@@ -10,6 +10,7 @@ the permanent record (Braintrust keeps data 14 days).
     python -m evals.run_eval --name exp1a-verifier --trials 3 --verifier  # with the verifier loop (Exp 1)
     python -m evals.run_eval --name exp1b-verifier-gaps --trials 3 --verifier --prompt v1-gaps --base exp1a-verifier
     python -m evals.run_eval --name exp2-k12 --trials 3 --verifier --prompt v1-gaps --k 12 --base exp1b-verifier-gaps
+    python -m evals.run_eval --name exp3-hybrid --trials 3 --verifier --k 12 --retrieval hybrid --base exp2-k12
 """
 import argparse
 import json
@@ -22,7 +23,8 @@ from dotenv import load_dotenv
 from evals import judges
 from evals.corpus import chunk_lookup
 from evals.harness import evaluate, load_cases, run_case
-from navigator import generator, pipeline, prompts, verifier
+from navigator import embeddings, generator, pipeline, prompts, verifier
+from navigator.retrieval import RRF_K
 
 PROJECT = "overseas-studies-navigator"
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -60,6 +62,7 @@ def main():
     ap.add_argument("--prompt", default=prompts.PROMPT_VERSION, choices=sorted(prompts.SYSTEM_PROMPTS),
                     help="generator system prompt version (v1-gaps = Exp 1b)")
     ap.add_argument("--k", type=int, default=pipeline.K, help="passages retrieved per question (Exp 2: 12)")
+    ap.add_argument("--retrieval", default="bm25", choices=["bm25", "hybrid"], help="hybrid = BM25 + embeddings (Exp 3)")
     args = ap.parse_args()
 
     load_dotenv()
@@ -79,11 +82,12 @@ def main():
 
     def task(input, hooks):
         case = cases[input["case_id"]]
-        trace, path = run_case(case, verify=args.verifier, prompt_version=args.prompt, k=args.k)
+        trace, path = run_case(case, verify=args.verifier, prompt_version=args.prompt, k=args.k, retrieval=args.retrieval)
         evaluation = evaluate(case, trace, chunks)
         record = {"experiment": args.name, "case_id": case["id"], "trace_file": str(path.relative_to(pipeline.ROOT)),
                   "outcome": trace["outcome"], "cost_usd": trace["cost_usd"], "duration_ms": trace["duration_ms"],
                   "revisions": trace["revisions"], "verifier_ms": trace.get("verifier_ms"),
+                  "retrieval_method": trace["config"]["retrieval"],  # "bm25-fallback" if the question couldn't be embedded
                   "unverified_abstention": trace.get("unverified_abstention", False), **evaluation}
         with lock:
             if evaluation["scores"]["case_pass"] is None:
@@ -107,7 +111,8 @@ def main():
         trial_count=args.trials,
         max_concurrency=args.concurrency,
         metadata={"git_commit": commit, "git_dirty": dirty, "generator_model": generator.MODEL,
-                  "prompt_version": args.prompt, "k": args.k, "retrieval": "bm25",
+                  "prompt_version": args.prompt, "k": args.k, "retrieval": args.retrieval,
+                  **({"embedding_model": embeddings.MODEL, "rrf_k": RRF_K} if args.retrieval == "hybrid" else {}),
                   "profile_filter": False, "verifier": args.verifier, "concurrency": args.concurrency,
                   **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
                       "revision_version": prompts.REVISION_VERSION, "max_revisions": pipeline.MAX_REVISIONS}

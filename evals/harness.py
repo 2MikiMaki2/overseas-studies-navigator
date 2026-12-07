@@ -18,9 +18,9 @@ def load_cases():
     return [{**c, "profile_data": data["profiles"][c["profile"]]} for c in data["cases"]]
 
 
-def run_case(case, verify=False, prompt_version=prompts.PROMPT_VERSION, k=pipeline.K):
-    return pipeline.run(case["question"], case["profile_data"], retriever=retriever_for(case["corpus"]), verify=verify,
-                        prompt_version=prompt_version, k=k)
+def run_case(case, verify=False, prompt_version=prompts.PROMPT_VERSION, k=pipeline.K, retrieval="bm25"):
+    return pipeline.run(case["question"], case["profile_data"], retriever=retriever_for(case["corpus"], method=retrieval),
+                        verify=verify, prompt_version=prompt_version, k=k, retrieval=retrieval)
 
 
 def evaluate(case, trace, chunks):
@@ -62,13 +62,14 @@ def main():
     ap.add_argument("--verifier", action="store_true", help="run with the verifier loop (Exp 1)")
     ap.add_argument("--prompt", default=prompts.PROMPT_VERSION, choices=sorted(prompts.SYSTEM_PROMPTS))
     ap.add_argument("--k", type=int, default=pipeline.K, help="passages retrieved (Exp 2: 12)")
+    ap.add_argument("--retrieval", default="bm25", choices=["bm25", "hybrid"], help="hybrid = BM25 + embeddings (Exp 3)")
     args = ap.parse_args()
     case = next(c for c in load_cases() if c["id"] == args.case)
     if args.trace:
         path = Path(args.trace)
         trace = json.loads(path.read_text())
     else:
-        trace, path = run_case(case, verify=args.verifier, prompt_version=args.prompt, k=args.k)
+        trace, path = run_case(case, verify=args.verifier, prompt_version=args.prompt, k=args.k, retrieval=args.retrieval)
     result = evaluate(case, trace, chunk_lookup())
     print(f"trace: {path}\noutcome: {trace['outcome']}  revisions: {trace['revisions']}  cost_usd: {trace['cost_usd']}  "
           f"duration_ms: {trace['duration_ms']}  verifier_ms: {trace.get('verifier_ms')}")

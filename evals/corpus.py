@@ -4,7 +4,10 @@ import json
 from functools import cache
 from pathlib import Path
 
-from navigator.retrieval import Retriever, load_chunks
+import numpy as np
+
+from navigator import embeddings
+from navigator.retrieval import SNAPSHOTS, HybridRetriever, Retriever, load_chunks
 
 PLANTED = Path(__file__).resolve().parent / "planted" / "chunks.jsonl"
 
@@ -15,14 +18,19 @@ def planted_chunks():
 
 
 @cache
-def planted_retriever(snapshot=None):
-    """Real chunks first, so the trace and prompt keep the real snapshot date."""
-    return Retriever(load_chunks(snapshot) + planted_chunks())
+def planted_retriever(snapshot=None, method="bm25"):
+    """Real chunks first, so the trace and prompt keep the real snapshot date. Hybrid: each part's saved vectors."""
+    real, planted = load_chunks(snapshot), planted_chunks()
+    if method == "hybrid":
+        vectors = np.vstack([embeddings.load_index(real, SNAPSHOTS / real[0]["snapshot"]),
+                             embeddings.load_index(planted, PLANTED.parent)])
+        return HybridRetriever(real + planted, vectors, embeddings.embed_query)
+    return Retriever(real + planted)
 
 
-def retriever_for(corpus, snapshot=None):
+def retriever_for(corpus, snapshot=None, method="bm25"):
     """None means 'use the pipeline's normal retriever'."""
-    return planted_retriever(snapshot) if corpus == "planted" else None
+    return planted_retriever(snapshot, method) if corpus == "planted" else None
 
 
 def chunk_lookup(snapshot=None):

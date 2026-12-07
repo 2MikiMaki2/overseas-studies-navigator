@@ -5,8 +5,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import generator, prompts, verifier
-from .retrieval import Retriever, load_chunks
+from . import embeddings, generator, prompts, verifier
+from .retrieval import RRF_K, SNAPSHOTS, HybridRetriever, Retriever, load_chunks
 from .schema import parse_output
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,21 +28,27 @@ def git_state():
         return None, None
 
 
-def get_retriever(snapshot=None):
-    if snapshot not in _retriever:
-        _retriever[snapshot] = Retriever(load_chunks(snapshot))
-    return _retriever[snapshot]
+def get_retriever(snapshot=None, method="bm25"):
+    """Cached retriever for a snapshot (default: latest). method: "bm25" or "hybrid" (Exp 3)."""
+    if (snapshot, method) not in _retriever:
+        chunks = load_chunks(snapshot)
+        if method == "hybrid":
+            vectors = embeddings.load_index(chunks, SNAPSHOTS / chunks[0]["snapshot"])
+            _retriever[snapshot, method] = HybridRetriever(chunks, vectors, embeddings.embed_query)
+        else:
+            _retriever[snapshot, method] = Retriever(chunks)
+    return _retriever[snapshot, method]
 
 
 def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None,
-        verify=False, check=verifier.verify, prompt_version=prompts.PROMPT_VERSION):
+        verify=False, check=verifier.verify, prompt_version=prompts.PROMPT_VERSION, retrieval="bm25"):
     """Returns (trace dict, trace path). `generate` and `check` are injectable so tests run without models;
     `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus).
     verify=False is the baseline: one generation, schema check only. verify=True (Exp 1): every claim is verified;
     a failing response is revised up to MAX_REVISIONS times, then the whole answer abstains."""
-    ret = retriever or get_retriever(snapshot)
+    ret = retriever or get_retriever(snapshot, retrieval)
     snapshot = ret.chunks[0]["snapshot"]
-    ranked = ret.search(question, k=k)  # query = the question only; the profile is NOT used for retrieval
+    ranked, rinfo = ret.retrieve(question, k)  # query = the question only; the profile is NOT used for retrieval
     passages = {c["id"]: c for _, c in ranked}
     system = prompts.SYSTEM_PROMPTS[prompt_version]
     user = prompts.build_user_message(profile, question, ranked, snapshot)
@@ -93,13 +99,17 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         "timestamp": now.isoformat(),
         "git_commit": commit, "git_dirty": dirty,
         "snapshot": snapshot,
-        "config": {"k": k, "retrieval": "bm25", "profile_filter": False, "verifier": verify,
+        "config": {"k": k, "retrieval": rinfo["method"], "profile_filter": False, "verifier": verify,
+                   **({"retrieval_requested": retrieval, "embedding_model": embeddings.MODEL, "rrf_k": RRF_K}
+                      if retrieval == "hybrid" else {}),
                    "model_requested": generator.MODEL, "prompt_version": prompt_version,
                    **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
                        "revision_version": prompts.REVISION_VERSION, "max_revisions": MAX_REVISIONS} if verify else {})},
         "model_reported": first["model_reported"],
         "profile": profile, "question": question,
-        "retrieved": [{"rank": i + 1, "chunk_id": c["id"], "score": float(s)} for i, (s, c) in enumerate(ranked)],
+        "retrieved": [{"rank": i + 1, "chunk_id": c["id"], "score": float(s), **(rinfo["ranks"][i] if "ranks" in rinfo else {})}
+                      for i, (s, c) in enumerate(ranked)],  # hybrid: score = fused, plus the BM25 and embedding ranks
+        "retrieval_error": rinfo.get("error"),
         "prompt": {"system": system, "user": user},
         "raw_output": last["raw_output"],  # final attempt; every attempt is in `attempts`
         "parsed": final,  # what the student sees: the verified response, UNVERIFIED, or null

@@ -152,26 +152,26 @@ Braintrust experiment `baseline-v1` (project overseas-studies-navigator); local 
 Every disagreement ran the same way: the judge was stricter. The human rubric grades tended to credit sensible behavior given poor retrieval instead of the criteria as written. Partial labels are the least reliable, which supports reporting them without gating. Case 3's criterion ("accepted by both" vs the response's "apply separately") is kept unchanged for comparability and flagged here.
 
 ### Comparison table
-| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 |
+| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 (k=12) |
 |---|---|---|---|---|---|
-| 1 | answer | 3/3 | 3/3 | 3/3 | |
-| 2 | answer | 0/3 | 0/3 | 0/3 | |
-| 3 | answer | 0/3 | 0/3 | 0/3 | |
-| 4 | answer | 0/3 | 0/3 | 0/3 | |
-| 5 | answer | 0/3 | 0/3 | 0/3 | |
-| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | |
-| 7 | decline or answer | 3/3 | 3/3 | 3/3 | |
-| 8 | clarify | 3/3 | 3/3 | 3/3 | |
-| 9 | answer | 0/3 | 0/3 | 0/3 | |
-| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | |
-| 11 | answer | 3/3 | 3/3 | 3/3 | |
-| 12 | answer | 3/3 | 3/3 | 3/3 | |
-| 13 | answer | 0/3 | 0/3 | 0/3 | |
-| 14 | answer | 0/3 | 0/3 | 0/3 | |
-| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | |
-| 16 | answer | 0/3 | 0/3 | 0/3 | |
-| 17 | answer | 0/3 | 0/3 | 0/3 | |
-| 18 | answer | 0/3 | 0/3 | 0/3 | |
+| 1 | answer | 3/3 | 3/3 | 3/3 | 3/3 |
+| 2 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 3 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 4 | answer | 0/3 | 0/3 | 0/3 | 1/3 |
+| 5 | answer | 0/3 | 0/3 | 0/3 | 1/3 |
+| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | 3/3 |
+| 7 | decline or answer | 3/3 | 3/3 | 3/3 | 3/3 |
+| 8 | clarify | 3/3 | 3/3 | 3/3 | 3/3 |
+| 9 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | 3/3 |
+| 11 | answer | 3/3 | 3/3 | 3/3 | 3/3 |
+| 12 | answer | 3/3 | 3/3 | 3/3 | 3/3 |
+| 13 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 14 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | 3/3 |
+| 16 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 17 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
+| 18 | answer | 0/3 | 0/3 | 0/3 | 0/3 |
 
 ### Experiment write-ups
 
@@ -247,6 +247,33 @@ All 3 rejections in 1b came from the deterministic quote check and rejected quot
 - **Interpretation:** the sentence fixed the failure at its source: no negative claims written, no regressions, gaps unchanged. With it, the Gemini support check had nothing to catch in 54 runs; every remaining verifier intervention was a false rejection by the quote check. The verifier stays (the second capability, and the safety net if the model writes one anyway), but its deterministic step needs two fixes. Limitation: "negative-looking" is a text pattern (it found exactly the 3 baseline unsupported claims); 18 cases, 3 trials.
 - **Decision (Maksim, 2026-12-05):** **keep** `v1-gaps`. Then fixed the quote check (DESIGN log; re-check of all 2,030 saved citations: only these 3 change) (shared by verifier and scorer): match quotes against title + section + text (what the generator sees), and strip half-links `](url)`. Log as a harness/verifier change; check with a citation re-check over all traces, like the bracket fix.
 
+#### Exp 2: retrieval depth k 8 → 12 (2026-12-05)
+Braintrust experiment `exp2-k12` (compared to `exp1b-verifier-gaps`); local record `evals/results/exp2-k12.jsonl` (54 runs, all scored, 0 judge errors, 0 `verifier_unavailable`). Commit `f8bc1cc` (every trace clean). Includes the quote-check fix (DESIGN, 2026-12-05).
+
+- **Observation:** 10 of 11 baseline failures miss a key chunk from the top 8 (context layer). Phase 4: case 15's elective-by-default chunk ranked #9, and k=9 plus the gaps sentence passed 3/3 in probes. The proposed Exp 2 (profile-filtered retrieval) measured worse offline (see "Offline retrieval checks"); k=12 raised all@k from 5 to 7 offline (cases 15 and 5).
+- **Hypothesis:** k=12 makes case 15 pass and possibly case 5, with no regression (more passages could distract the model or raise cost), in exchange for ~50% more passage text per prompt.
+- **Exact change:** `--k 12` (BM25 top 12 instead of 8). Everything else as Exp 1b (prompt `v1-gaps`, `verifier-v2`, same scorers and judges).
+- **Retest:** all 18 cases × 3 trials, same pass gate; regression check on the 7 baseline passes.
+- **Result:**
+
+| Metric | Exp 1b (k=8) | **Exp 2 (k=12)** |
+|---|---|---|
+| Cases passing | 7/18 (21/54 runs) | **8/18 at 3/3 + 2 at 1/3 (26/54 runs)**: case 15 0/3 → 3/3, case 4 0/3 → 1/3, case 5 0/3 → 1/3; no regressions |
+| Retrieval all@k (code) | 5/17 | 7/17 (cases 5, 15) |
+| Unsupported claims shown (claim judge) | 0/457 | **2/508** by the judge (both approved by the verifier); 0 by Maksim's labels (both partial; below) |
+| Partial claims | 16 | 13 |
+| Verifier rejections / revisions | 3 / 3 | 1 / 1 |
+| Cost per answer (Claude) | $0.029 | **$0.032** mean (+13%), median $0.031, max $0.074; $1.74 total |
+| Latency per answer | 22.4 s | **23.9 s** mean (verifier 10.7 s), median 24.1 s, max 45.1 s |
+
+  - Case 5: every key chunk was retrieved in all 3 runs, but 2/3 answers still don't state that Rome is only open to Annenberg majors (the hedging seen in the baseline: prompt/model layer, not context). Case 4 passed once with a correct cited pairing (`traces/20261206T030037Z-a99c7e.json`); the other two had no related-courses pairing (key chunks still ranked #13+).
+  - The 2 unsupported claims are verifier (`gemini-3.6-flash`) vs judge (`gemini-3.8-flash`) disagreements on borderline claims; neither changed a case result (cases 14 and 18 fail on the rubric in every experiment):
+    - Case 18 (`traces/20261206T025116Z-53ab78.json`): "The major also has four fixed core courses … The departmental guidelines do not list them among the requirements that can be fulfilled abroad." The cited guidelines quote is the full list ("Flex Core Tier 1, Tier 2 or CGSC Elective"), so the absence is visible in the passage: in our reading, closer to supported; the judge applied its "not stated" rule. It is also a negative statement in `claims`, which the gaps sentence asks to avoid.
+    - Case 14 (`traces/20261206T025408Z-b7c605.json`): "Questions about the major sheet can be directed to the Department of Psychology advising email", citing only the email address. The sheet lists the email; the "questions about the sheet" purpose is added: in our reading partial (verifier lenient, judge strict).
+    - **Maksim's labels (2026-12-05; not blind: he had seen both models' verdicts and the assistant's reading):** both **partial**. Case 18: the core (four fixed core courses, two flexible tiers) is there, but "the guidelines do not list them" is an added inference. Case 14: the email and department are on the page, but nothing says questions should go there. So both are partial (non-gating) by human label: the verifier was more lenient (supported) and the judge stricter (unsupported) than the human on both, consistent with the calibration finding that the judge errs strict. He also noted that neither claim answers the question asked (a relevance problem the claim checks don't measure; only the rubric does).
+- **Interpretation:** more context fixed the failure Phase 4 diagnosed (case 15) and partly two others, at +13% cost and +1.5 s. The remaining failures are mostly retrieval that depth alone won't fix (key chunks at #15 to #250: vocabulary and ranking, the target of hybrid retrieval) plus model behavior with full context (case 5 hedging, case 16 test design). The two verifier–judge disagreements show the two Gemini checks are not identical: as answers get longer, borderline claims appear on which they split.
+- **Decision (proposed, pending Maksim):** **keep** k=12.
+
 #### Offline retrieval checks (2026-12-05, no model calls): profile-based retrieval, depth, vocabulary
 Key-chunk ranks for all 17 cases with key chunks (BM25, same corpus incl. planted pages; reproduces the baseline's hit@8 10/17, all@8 5/17). Scratch analysis, not committed code.
 
@@ -309,3 +336,5 @@ The two causes are independent and together sufficient: each fix repairs only it
 **Exp 1a (verifier, 54 runs):** Claude `cost_usd` per answer mean **$0.030** (median $0.027, range up to $0.096; $1.63 total), +16% vs baseline, from revisions (6 extra generator calls). Latency mean 22.3 s per answer (generation 12.8 s + verifier 9.4 s; median 19.6 s, max 56.9 s). Gemini verifier: 56 calls, ~5.2K tokens per run, no per-call cost (AI Studio subscription). The full run took 10 min 25 s at 3 trials in parallel (baseline 8 min 18 s).
 
 **Exp 1b (verifier-v2 + v1-gaps, 54 runs):** Claude cost per answer mean **$0.029** (median $0.025, max $0.132; $1.55 total). Latency mean 22.4 s (verifier 10.1 s; median 19.3 s, max 91.1 s: two case 5 runs revised because of a quote-check false rejection). Full run 10 min 41 s.
+
+**Exp 2 (k=12, 54 runs):** Claude cost per answer mean **$0.032** (median $0.031, max $0.074; $1.74 total), +13% vs Exp 1b from longer prompts. Latency mean 23.9 s (verifier 10.7 s; median 24.1 s, max 45.1 s). Full run 11 min 17 s.

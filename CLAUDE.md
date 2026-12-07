@@ -45,7 +45,8 @@ Read a doc only when the task needs it. Don't load them all every session.
 - After any scrape, read the snapshots: the fetch report says "no failures" even when content is empty or garbled (happened three times in Phase 1).
 - If Claude auth fails ("OAuth session expired"): run `claude`, then `/login` with the Pro account.
 - Offline tests: `python -m unittest discover tests`
-- Retrieval ranks of every case's key chunks (no model calls): `python -m evals.check_retrieval`
+- Retrieval ranks of every case's key chunks (no model calls): `python -m evals.check_retrieval`; with embeddings and hybrid: `--hybrid` (one Gemini call per case)
+- Embedding index (Exp 3; after any re-chunk): `python -m navigator.embeddings`
 - One case, run and scored (pipeline + code scorers + judges): `python -m evals.harness <case_id>`; re-score an existing trace with `--trace traces/X.json`
 - Experiment (Braintrust + local JSONL): `python -m evals.run_eval --name <name> --trials 3` (3 trials in parallel by default; `--cases`, `--local`, `--concurrency N`). Re-run unscored trials into the same experiment with `--append`.
 - Diagnostic probes (Phase 4, case 15): `python -m evals.probe context|prompt|both`

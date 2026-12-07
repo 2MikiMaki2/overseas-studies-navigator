@@ -1,11 +1,14 @@
-"""Rank of each case's key chunks under baseline BM25, plus hit@K (any key chunk) and all@K (every key chunk).
-No model calls. Run from the repo root: python -m evals.check_retrieval"""
+"""Rank of each case's key chunks, plus hit@K (any key chunk in the top K) and all@K (every key chunk).
+    python -m evals.check_retrieval                 # BM25 only, no model calls
+    python -m evals.check_retrieval --hybrid        # also embeddings alone and hybrid (one Gemini call per case)
+Run from the repo root."""
+import argparse
 import json
 from pathlib import Path
 
 from evals.corpus import planted_retriever
 from evals.scorers import key_matches
-from navigator.pipeline import K, get_retriever
+from navigator.pipeline import get_retriever
 
 CASES = Path(__file__).resolve().parent / "cases.json"
 
@@ -15,23 +18,33 @@ def rank_of(key, ranked_ids):
     return next((r for r, i in enumerate(ranked_ids, 1) if key_matches(key, i)), None)
 
 
-def yes_no(flag):
-    return "n/a" if flag is None else "yes" if flag else "no "
+def orders(case, hybrid):
+    """{method: chunk IDs, best first} for one case."""
+    method = "hybrid" if hybrid else "bm25"
+    ret = planted_retriever(method=method) if case["corpus"] == "planted" else get_retriever(method=method)
+    if not hybrid:
+        return {"bm25": [c["id"] for _, c in ret.search(case["question"], k=len(ret.chunks))]}
+    bm25, dense, fused, *_ = ret.rankings(case["question"], ret.embed_query(case["question"]))
+    return {name: [ret.chunks[i]["id"] for i in order] for name, order in
+            (("bm25", bm25), ("embeddings", dense), ("hybrid", fused))}
 
 
 def main():
-    hits = alls = measured = 0
-    for case in json.loads(CASES.read_text())["cases"]:
-        ret = planted_retriever() if case["corpus"] == "planted" else get_retriever()
-        ranked_ids = [c["id"] for _, c in ret.search(case["question"], k=len(ret.chunks))]
-        ranks = {key: rank_of(key, ranked_ids) for key in case["key_chunks"]}
-        in_top = [r is not None and r <= K for r in ranks.values()]
-        hit, all_ = (any(in_top), all(in_top)) if ranks else (None, None)
-        if ranks:
-            measured, hits, alls = measured + 1, hits + hit, alls + all_
-        print(f"case {case['id']:>2} ({case['corpus']}) hit@{K}={yes_no(hit)} all@{K}={yes_no(all_)}  "
-              + "  ".join(f"{key}=#{r}" for key, r in ranks.items()))
-    print(f"\nhit@{K}: {hits}/{measured}   all@{K}: {alls}/{measured}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--hybrid", action="store_true", help="also embeddings alone and hybrid (needs the saved index)")
+    ap.add_argument("--k", type=int, nargs="+", default=[8, 12])
+    args = ap.parse_args()
+    cases = [c for c in json.loads(CASES.read_text())["cases"] if c["key_chunks"]]
+    ranks = {}  # method -> case id -> [rank of each key chunk]
+    for case in cases:
+        for method, ids in orders(case, args.hybrid).items():
+            ranks.setdefault(method, {})[case["id"]] = [rank_of(key, ids) or 9999 for key in case["key_chunks"]]
+    print("case  " + "  ".join(f"{m:>22}" for m in ranks))
+    for case in cases:
+        print(f"{case['id']:>4}  " + "  ".join(f"{str(ranks[m][case['id']]):>22}" for m in ranks))
+    for k in args.k:
+        print(f"\nk={k}: " + "  |  ".join(f"{m}: hit {sum(min(r) <= k for r in v.values())}/{len(v)}, "
+                                         f"all {sum(max(r) <= k for r in v.values())}/{len(v)}" for m, v in ranks.items()))
 
 
 if __name__ == "__main__":
