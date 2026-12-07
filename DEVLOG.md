@@ -71,5 +71,5 @@ One entry per significant session: what was done, what worked or failed, decisio
 - **Found:** conflict topics are unverified model prose and show factual statements; a single question costs about $0.05, not the $0.033 eval mean (prompt-cache effect).
 - **Failed / fixed:** my app test stacked two fake pipelines (2 false failures); the first screenshot showed repeated citation markers and a garbled conflict sentence.
 - **After review:** "How this answer was made" panel, `traces/candidate_gaps.jsonl`, links-only conflicts, readable PDF names, passage-table columns reordered (ranks were off screen). `requirements.txt` was missing braintrust and others (openpyxl wasn't installed at all): now the full freeze; a fresh environment installed it, passed 77 tests and ran the app live.
-- **Next:** Phase 7 (memo, rehearsal). README setup instructions still to write.
+- **Next:** Phase 7 (memo, rehearsal). README setup instructions written (offline tests pass in a fresh clone).
 - **Evidence:** traces `20261207T0629*` to `T0650*` (`source: app`); `traces/candidate_gaps.jsonl`.
