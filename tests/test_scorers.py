@@ -101,6 +101,11 @@ class StatusAndEquivalencyTests(unittest.TestCase):
 
 
 class RetrievalAndPassTests(unittest.TestCase):
+    def test_alternative_keys_any_one_counts(self):
+        case = {"key_chunks": [["x#0", "b#0"], "a#0"]}
+        self.assertEqual(retrieval_check(case, trace(retrieved=("a#0", "b#0"))), (1, 1, []))
+        self.assertEqual(retrieval_check(case, trace(retrieved=("a#0",))), (1, 0, [["x#0", "b#0"]]))
+
     def test_hit_and_all_with_prefix_keys(self):
         self.assertEqual(retrieval_check(CASE, trace()), (1, 0, ["um-course-*"]))
         self.assertEqual(retrieval_check(CASE, trace(retrieved=("b#0", "um-course-SSC2062#0"))), (1, 1, []))

@@ -9,6 +9,7 @@ from rank_bm25 import BM25Okapi
 
 SNAPSHOTS = Path(__file__).resolve().parent.parent / "corpus" / "snapshots"
 RRF_K = 60  # reciprocal rank fusion constant: the standard default, fixed before measuring (not tuned on the cases)
+EXTRA = 4  # "bm25+emb": embedding results added after BM25's top k (fixed before the held-out check)
 LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")  # [text](url) -> text
 TOKEN = re.compile(r"[a-z0-9]+(?:\.\d+)?")   # keeps "3.0", "ssc2062", "301"
 
@@ -46,12 +47,15 @@ class Retriever:
 
 
 class HybridRetriever(Retriever):
-    """BM25 and embedding cosine similarity, merged by reciprocal rank fusion: score = 1/(60 + BM25 rank) +
-    1/(60 + embedding rank). If the question can't be embedded (Gemini down), falls back to BM25 alone."""
+    """BM25 plus embedding cosine similarity. Two ways to combine them:
+    - "hybrid" (Exp 3): reciprocal rank fusion, score = 1/(60 + BM25 rank) + 1/(60 + embedding rank), top k.
+    - "bm25+emb": BM25's top k unchanged, then the embeddings' best EXTRA chunks not already in it (up to k + EXTRA).
+      Nothing BM25 finds can be lost; embeddings add what keywords miss (e.g. "CPA" vs "Course Pre-Approval").
+    If the question can't be embedded (Gemini down), both fall back to BM25's top k."""
 
-    def __init__(self, chunks, vectors, embed_query):
+    def __init__(self, chunks, vectors, embed_query, mode="hybrid"):
         super().__init__(chunks)
-        self.vectors, self.embed_query = vectors, embed_query  # vectors: unit length, one row per chunk
+        self.vectors, self.embed_query, self.mode = vectors, embed_query, mode  # vectors: unit length, one per chunk
 
     def rankings(self, question, query_vector):
         """Full orders (chunk indices, best first) for BM25, embeddings and the fused score, plus the fused scores."""
@@ -68,7 +72,17 @@ class HybridRetriever(Retriever):
             query_vector = self.embed_query(question)
         except Exception as e:
             return self.search(question, k), {"method": "bm25-fallback", "error": f"{type(e).__name__}: {e}"}
-        _, _, order, fused, bm25_rank, dense_rank = self.rankings(question, query_vector)
-        top = order[:k]
-        return ([(float(fused[i]), self.chunks[i]) for i in top],
-                {"method": "hybrid", "ranks": [{"bm25": int(bm25_rank[i]), "dense": int(dense_rank[i])} for i in top]})
+        bm25_order, dense_order, fused_order, fused, bm25_rank, dense_rank = self.rankings(question, query_vector)
+        if self.mode == "bm25+emb":
+            top = list(bm25_order[:k])
+            seen = set(top)
+            top += [i for i in dense_order if i not in seen][:EXTRA]
+            scores = self.bm25.get_scores(tokenize(question))
+            ranked = [(float(scores[i] if n < k else self.vectors[i] @ query_vector), self.chunks[i]) for n, i in enumerate(top)]
+        else:
+            top = fused_order[:k]
+            ranked = [(float(fused[i]), self.chunks[i]) for i in top]
+        return ranked, {"method": self.mode, "ranks": [
+            {"bm25": int(bm25_rank[i]), "dense": int(dense_rank[i]), **({"via": "bm25" if n < k else "embedding"}
+                                                                       if self.mode == "bm25+emb" else {})}
+            for n, i in enumerate(top)]}

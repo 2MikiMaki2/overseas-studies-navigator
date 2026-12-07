@@ -62,7 +62,8 @@ def main():
     ap.add_argument("--verifier", action="store_true", help="run with the verifier loop (Exp 1)")
     ap.add_argument("--prompt", default=prompts.PROMPT_VERSION, choices=sorted(prompts.SYSTEM_PROMPTS))
     ap.add_argument("--k", type=int, default=pipeline.K, help="passages retrieved (Exp 2: 12)")
-    ap.add_argument("--retrieval", default="bm25", choices=["bm25", "hybrid"], help="hybrid = BM25 + embeddings (Exp 3)")
+    ap.add_argument("--retrieval", default="bm25", choices=["bm25", "hybrid", "bm25+emb"],
+                    help="hybrid = BM25 + embeddings fused (Exp 3); bm25+emb = BM25 top k + 4 embedding results")
     args = ap.parse_args()
     case = next(c for c in load_cases() if c["id"] == args.case)
     if args.trace:

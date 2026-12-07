@@ -11,7 +11,10 @@ EQUIVALENCE = re.compile(
 
 
 def key_matches(key, chunk_id):
-    """A key chunk ID matches exactly; 'prefix*' matches any chunk starting with prefix."""
+    """A key chunk ID matches exactly; 'prefix*' matches any chunk starting with prefix; a list of keys means
+    alternatives (chunks stating the same fact): any one of them matches."""
+    if isinstance(key, list):
+        return any(key_matches(k, chunk_id) for k in key)
     return chunk_id.startswith(key[:-1]) if key.endswith("*") else chunk_id == key
 
 

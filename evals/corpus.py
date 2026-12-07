@@ -21,10 +21,10 @@ def planted_chunks():
 def planted_retriever(snapshot=None, method="bm25"):
     """Real chunks first, so the trace and prompt keep the real snapshot date. Hybrid: each part's saved vectors."""
     real, planted = load_chunks(snapshot), planted_chunks()
-    if method == "hybrid":
+    if method in ("hybrid", "bm25+emb"):
         vectors = np.vstack([embeddings.load_index(real, SNAPSHOTS / real[0]["snapshot"]),
                              embeddings.load_index(planted, PLANTED.parent)])
-        return HybridRetriever(real + planted, vectors, embeddings.embed_query)
+        return HybridRetriever(real + planted, vectors, embeddings.embed_query, mode=method)
     return Retriever(real + planted)
 
 

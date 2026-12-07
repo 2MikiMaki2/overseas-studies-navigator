@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import embeddings, generator, prompts, verifier
-from .retrieval import RRF_K, SNAPSHOTS, HybridRetriever, Retriever, load_chunks
+from .retrieval import EXTRA, RRF_K, SNAPSHOTS, HybridRetriever, Retriever, load_chunks
 from .schema import parse_output
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,12 +29,12 @@ def git_state():
 
 
 def get_retriever(snapshot=None, method="bm25"):
-    """Cached retriever for a snapshot (default: latest). method: "bm25" or "hybrid" (Exp 3)."""
+    """Cached retriever for a snapshot (default: latest). method: "bm25", "hybrid" (Exp 3, fused) or "bm25+emb"."""
     if (snapshot, method) not in _retriever:
         chunks = load_chunks(snapshot)
-        if method == "hybrid":
+        if method in ("hybrid", "bm25+emb"):
             vectors = embeddings.load_index(chunks, SNAPSHOTS / chunks[0]["snapshot"])
-            _retriever[snapshot, method] = HybridRetriever(chunks, vectors, embeddings.embed_query)
+            _retriever[snapshot, method] = HybridRetriever(chunks, vectors, embeddings.embed_query, mode=method)
         else:
             _retriever[snapshot, method] = Retriever(chunks)
     return _retriever[snapshot, method]
@@ -100,8 +100,9 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         "git_commit": commit, "git_dirty": dirty,
         "snapshot": snapshot,
         "config": {"k": k, "retrieval": rinfo["method"], "profile_filter": False, "verifier": verify,
-                   **({"retrieval_requested": retrieval, "embedding_model": embeddings.MODEL, "rrf_k": RRF_K}
-                      if retrieval == "hybrid" else {}),
+                   **({"retrieval_requested": retrieval, "embedding_model": embeddings.MODEL,
+                       **({"rrf_k": RRF_K} if retrieval == "hybrid" else {"extra": EXTRA})}
+                      if retrieval in ("hybrid", "bm25+emb") else {}),
                    "model_requested": generator.MODEL, "prompt_version": prompt_version,
                    **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
                        "revision_version": prompts.REVISION_VERSION, "max_revisions": MAX_REVISIONS} if verify else {})},

@@ -1,0 +1,117 @@
+{
+ "description": "Held-out retrieval questions (Exp 3 follow-up): written by Maksim on 2026-12-06 without looking at the corpus; key chunks proposed by the assistant by searching chunk text (not by BM25 rank), to be confirmed by Maksim. Retrieval only: no rubric, no generation. One requirement per needed fact; a list = alternatives (every chunk that states that fact), any one counts.",
+ "status": "proposed, awaiting Maksim's confirmation",
+ "cases": [
+  {
+   "id": "H1",
+   "question": "During what semester or term can I go to Maastricht?",
+   "key_chunks": [
+    [
+     "sta-maastricht-ces#quick-facts-eligibility-0",
+     "ces-pne#overview-0"
+    ]
+   ],
+   "answer_note": "Program Dates: mid-August to late December; mid-January to early June. Class status: junior."
+  },
+  {
+   "id": "H2",
+   "question": "How are credits transferred from abroad to USC?",
+   "key_chunks": [
+    [
+     "osp-faq#i-heard-that-courses-taken-abroad-come-b-0",
+     "osp-academics#grading-basis-0",
+     "sta-maastricht-cpa#page-5-1"
+    ]
+   ],
+   "answer_note": "Courses appear as Credit/No Credit, don't affect GPA, count toward the major/minor if approved by the academic advisor."
+  },
+  {
+   "id": "H3",
+   "question": "As a Cognitive Science major can I study abroad in Rome via Annenberg?",
+   "key_chunks": [
+    [
+     "ann-rome#rome-italy-4",
+     "ann-intl-faq#faq-for-international-programs-1"
+    ]
+   ],
+   "answer_note": "'This program is only open to Annenberg majors.'"
+  },
+  {
+   "id": "H4",
+   "question": "What major requirements can I fulfill abroad?",
+   "key_chunks": [
+    "osp-cogsci#departmental-guidelines-for-this-major-0"
+   ],
+   "answer_note": "Flex Core Tier 1, Tier 2 or CGSC Elective; four. Near-duplicate of case 1 (profile: Cognitive Science)."
+  },
+  {
+   "id": "H5",
+   "question": "Can I fulfill general education requirements abroad?",
+   "key_chunks": [
+    [
+     "osp-faq#can-i-earn-credit-for-my-major-minor-on--0",
+     "osp-academics#students-in-other-usc-schools-0",
+     "sta-maastricht-cpa#page-5-0"
+    ]
+   ],
+   "answer_note": "'Students are not allowed to fulfill General Education or Writing requirements on semester/year abroad programs.'"
+  },
+  {
+   "id": "H6",
+   "question": "Who do I contact for advisement regarding study abroad?",
+   "key_chunks": [
+    [
+     "osp-advisors#refer-yourself-for-advising-0",
+     "osp-before-you-apply#ready-for-next-steps-check-out-our-how-t-0"
+    ]
+   ],
+   "answer_note": "How to make an appointment with a study abroad advisor (AdviseUSC). Netherlands advisor: osp-advisors#ana-arellano-0 (not required: the question names no program)."
+  },
+  {
+   "id": "H7",
+   "question": "How do I apply for a visa for my study abroad?",
+   "key_chunks": [
+    [
+     "osp-travel-documents#visas-0",
+     "osp-faq#what-kind-of-travel-documents-will-i-nee-0",
+     "osp-next-steps#research-the-visa-process-for-your-host--0"
+    ]
+   ],
+   "answer_note": "Visa = permission from the host country; obtained from its consulate before departure."
+  },
+  {
+   "id": "H8",
+   "question": "How much does it cost to study abroad?",
+   "key_chunks": [
+    [
+     "osp-finances#cost-of-study-abroad-0",
+     "osp-faq#can-i-afford-to-study-abroad-0",
+     "sta-maastricht-ces#finances-0"
+    ]
+   ],
+   "answer_note": "Regular USC tuition ($37,692/semester 2026-27) plus living costs that vary by program."
+  },
+  {
+   "id": "H9",
+   "question": "Is tuition reduced while studying abroad?",
+   "key_chunks": [
+    "osp-finances#cost-of-study-abroad-0"
+   ],
+   "answer_note": "No: 'Regular USC tuition'; tuition-based scholarships apply."
+  },
+  {
+   "id": "H10",
+   "question": "Do I need to get my course choices approved by someone?",
+   "key_chunks": [
+    [
+     "osp-academics#overseas-studies-course-pre-approval-for-0",
+     "osp-academics#academic-advising-and-earning-credit-0",
+     "osp-faq#can-i-earn-credit-for-my-major-minor-on--0",
+     "osp-apply#application-requirements-0",
+     "sta-maastricht-ces#how-to-apply-1"
+    ]
+   ],
+   "answer_note": "Course Pre-Approval form: meet with the academic advisor, who signs for major/minor credit."
+  }
+ ]
+}

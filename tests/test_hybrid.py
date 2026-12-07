@@ -1,6 +1,7 @@
 """Offline tests for hybrid retrieval (Exp 3): embeddings are faked. Run: python -m unittest tests.test_hybrid"""
 import tempfile
 import unittest
+import unittest.mock
 from unittest import mock
 
 import numpy as np
@@ -31,6 +32,19 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(info["method"], "hybrid")
         self.assertEqual({c["id"] for _, c in ranked}, {"a", "b"})  # each method's #1 makes the top 2
         self.assertEqual(sorted(info["ranks"][0]), ["bm25", "dense"])
+
+    def test_bm25_plus_embeddings_keeps_bm25_top_k_and_adds_new_embedding_results(self):
+        from navigator import retrieval
+        with unittest.mock.patch.object(retrieval, "EXTRA", 1):
+            h = HybridRetriever(CHUNKS, VECTORS, lambda q: QUERY, mode="bm25+emb")
+            ranked, info = h.retrieve("visa Italy", k=2)
+        bm25_top = [c["id"] for _, c in Retriever(CHUNKS).search("visa Italy", 2)]
+        ids = [c["id"] for _, c in ranked]
+        self.assertEqual(ids[:2], bm25_top)  # BM25's list is unchanged
+        self.assertEqual(len(ids), 3)
+        self.assertNotIn(ids[2], bm25_top)  # the added chunk is new, and the best remaining by embeddings
+        self.assertEqual([r["via"] for r in info["ranks"]], ["bm25", "bm25", "embedding"])
+        self.assertEqual(info["method"], "bm25+emb")
 
     def test_embedding_failure_falls_back_to_bm25(self):
         def down(q):
