@@ -94,7 +94,7 @@
       "id": 13, "type": "Process", "profile": "cogsci", "corpus": "real",
       "question": "What are the CPA steps, and who signs it?",
       "accepted_status": ["answer"],
-      "key_chunks": ["sta-maastricht-cpa#page-4-0", "sta-maastricht-cpa#page-4-1", "sta-maastricht-cpa#page-2-0", "osp-apply#application-requirements-0"],
+      "key_chunks": ["sta-maastricht-cpa#page-4-1", "sta-maastricht-cpa#page-2-0", "osp-apply#application-requirements-0"],
       "criteria": "Lists the Course Pre-Approval steps in order (READ, LIST, MEET, SIGN, UPLOAD); says the student and the major advisor(s) sign; mentions advisors may need several weeks because they may send course information to departmental faculty. All cited. An abstention here fails (the answer is in the corpus)."
     },
     {

@@ -6,7 +6,9 @@ corpus/snapshots/<date>/chunks.jsonl. Strategy, per the TAC 376 RAG lecture:
   ("Flexible Core Requirements > Two courses from:") so it still makes sense on its own;
 - tiny sections are folded into a neighbour: a parent heading into the section below it,
   anything else (e.g. a trailing "Units: 16") into the section above it;
-- recursive for long sections: split at paragraphs, then lines, then words, with ~15% overlap.
+- recursive for long sections: split at paragraphs, then lines, then words, with ~15% overlap;
+- a numbered list (with its lead-in line ending in ":") is never cut in the middle when it fits in one chunk
+  (Exp 4: the CPA form's steps 1-2 and 3-5 had landed in different chunks).
 
 Usage:  python scraper/chunk.py               # latest snapshot folder
         python scraper/chunk.py 2026-11-29
@@ -24,6 +26,7 @@ MAX_CHARS = 1500  # starting guess; tune by measuring retrieval hit rate
 OVERLAP = 225     # ~15% of MAX_CHARS
 MIN_SECTION = 200
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
+ITEM = re.compile(r"^\s*(\d+)\.\s")  # "1. READ: ..."
 
 
 def read_snapshot(path):
@@ -71,6 +74,36 @@ def merged_sections(body):
     return out
 
 
+def group_lists(lines):
+    """Join each numbered list into one part: from "1." (plus a lead-in line ending in ":") through its last item,
+    with wrapped lines and blank lines followed by the next item. Items must count up (1., 2., 3., ...), so
+    "5.5 = minimum passing grade" doesn't start or extend a list. Lists longer than MAX_CHARS are left as lines."""
+    out, i = [], 0
+    while i < len(lines):
+        m = ITEM.match(lines[i])
+        if not (m and m.group(1) == "1"):
+            out.append(lines[i])
+            i += 1
+            continue
+        n, j = 1, i + 1
+        while j < len(lines):
+            nxt = ITEM.match(lines[j + 1]) if j + 1 < len(lines) else None
+            if lines[j].strip():
+                m = ITEM.match(lines[j])
+                n += bool(m and int(m.group(1)) == n + 1)
+            elif not (nxt and int(nxt.group(1)) == n + 1):
+                break
+            j += 1
+        lead = 1 if out and out[-1].rstrip().endswith(":") else 0
+        block = lines[i - lead:j]
+        if n >= 2 and len("\n".join(block)) <= MAX_CHARS:
+            out[len(out) - lead:] = ["\n".join(block)]
+        else:
+            out += lines[i:j]
+        i = j
+    return out
+
+
 def split_long(text, seps=("\n\n", "\n", " ")):
     """Split text into pieces of at most MAX_CHARS, preferring paragraph, then line, then word breaks.
     A piece is only closed once it has MIN_SECTION chars, so a heading never ends up alone."""
@@ -79,7 +112,7 @@ def split_long(text, seps=("\n\n", "\n", " ")):
     if not seps:
         return [text[i:i + MAX_CHARS] for i in range(0, len(text), MAX_CHARS)]
     sep, pieces, current = seps[0], [], ""
-    for part in text.split(sep):
+    for part in group_lists(text.split(sep)) if sep == "\n" else text.split(sep):
         if len(current) >= MIN_SECTION and len(current) + len(sep) + len(part) > MAX_CHARS:
             pieces.append(current)
             current = part
