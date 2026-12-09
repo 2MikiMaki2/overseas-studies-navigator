@@ -1,6 +1,7 @@
 """Gemini embeddings for hybrid retrieval (Exp 3). Chunk vectors are computed once per corpus folder and saved next to
 its chunks (`embeddings-<model>.npz`); a question is embedded when it is asked.
     python -m navigator.embeddings      # build the index for the latest snapshot and the planted test pages"""
+import hashlib
 import threading
 import time
 from pathlib import Path
@@ -53,21 +54,36 @@ def index_path(folder):
     return Path(folder) / f"embeddings-{MODEL}.npz"
 
 
+def text_hashes(chunks):
+    """A short hash of exactly what is embedded for each chunk. Chunk IDs can stay the same while the text changes
+    (Exp 4 re-chunked the CPA form's page 4 under the same IDs), so the index is checked by text, not just by ID."""
+    from .retrieval import search_text
+    return np.array([hashlib.sha256(search_text(c).encode()).hexdigest()[:16] for c in chunks])
+
+
 def build_index(chunks, folder):
     """Embed every chunk (the same title + headings + text that BM25 sees) and save the vectors with their IDs."""
     from .retrieval import search_text
     vectors = embed([search_text(c) for c in chunks], "RETRIEVAL_DOCUMENT")
-    np.savez_compressed(index_path(folder), ids=np.array([c["id"] for c in chunks]), vectors=vectors)
+    np.savez_compressed(index_path(folder), ids=np.array([c["id"] for c in chunks]), hashes=text_hashes(chunks),
+                        vectors=vectors)
     return index_path(folder)
 
 
 def load_index(chunks, folder):
-    """Vectors in the same order as `chunks`. Raises if the saved index lacks a chunk (re-run the build)."""
+    """Vectors in the same order as `chunks`. Raises if the saved index lacks a chunk or a chunk's text changed
+    since it was embedded (re-run the build)."""
     data = np.load(index_path(folder))
     pos = {cid: n for n, cid in enumerate(data["ids"].tolist())}
     missing = [c["id"] for c in chunks if c["id"] not in pos]
     if missing:
         raise ValueError(f"{index_path(folder)} lacks {len(missing)} chunks (e.g. {missing[0]}); rebuild it")
+    if "hashes" not in data.files:
+        raise ValueError(f"{index_path(folder)} has no text hashes (built before Exp 4); rebuild it")
+    stale = [c["id"] for c, h in zip(chunks, text_hashes(chunks)) if data["hashes"][pos[c["id"]]] != h]
+    if stale:
+        raise ValueError(f"{index_path(folder)}: {len(stale)} chunks changed since it was built (e.g. {stale[0]}); "
+                         "rebuild it")
     return data["vectors"][[pos[c["id"]] for c in chunks]]
 
 

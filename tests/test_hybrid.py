@@ -85,6 +85,8 @@ class HybridTests(unittest.TestCase):
             self.assertEqual(v[0].argmax(), 3)
             with self.assertRaises(ValueError):
                 embeddings.load_index(CHUNKS + [chunk("new", "x")], d)
+            with self.assertRaisesRegex(ValueError, "changed since"):  # same ID, new text (the Exp 4 case)
+                embeddings.load_index([chunk("a", "rewritten text"), *CHUNKS[1:]], d)
 
 
 if __name__ == "__main__":

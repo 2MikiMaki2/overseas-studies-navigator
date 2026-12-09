@@ -73,8 +73,8 @@ def main():
     RESULTS.mkdir(exist_ok=True)
     unscored, lock = [], threading.Lock()  # trials run in parallel threads: one writer at a time
 
-    if args.local:
-        data = [to_row(c) for c in cases.values()]
+    if args.local or args.cases:  # Braintrust runs every row of the shared dataset, so a subset can't use it
+        data = [to_row(c) for c in cases.values()]  # (Dec 9: --cases 5 --append ran all 17 cases -> 34 KeyErrors)
     else:
         data = init_dataset(project=PROJECT, name="cases-v1")
         for c in cases.values():

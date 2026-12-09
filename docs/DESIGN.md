@@ -114,3 +114,9 @@ Newest last. Format: date · decision · reason.
 - 2026-12-06 · The "How this answer was made" panel shows rejected claims with the verifier's reason, labelled "Rejected, not part of the answer"; nothing is shown from an attempt the verifier couldn't check · seeing a rejection is the verification loop made visible.
 - 2026-12-06 · The candidate-gaps log is written by the app, not the pipeline; the kind is `not_found`, not "not published" · eval runs stay unchanged, and a miss may be retrieval's fault (cases 13 and 17).
 - 2026-12-06 · `requirements.txt` is the full `pip freeze` of the project environment (adds braintrust and its dependencies, and openpyxl for the calibration script) · setup instructions need a file that installs and runs.
+- 2026-12-09 · The chunker never cuts a numbered list that fits in one chunk (Exp 4; kept by Maksim although it missed its full-run bar) · the CPA steps were split across two chunks and steps 1–2 never reached the prompt.
+- 2026-12-09 · Re-chunking overwrites the snapshot's `chunks.jsonl` in place (Maksim); git keeps the old file (`a2855db`) · simpler than versioned chunk files with a deadline today.
+- 2026-12-09 · Case 13's key chunks drop `sta-maastricht-cpa#page-4-0` (test-set revision, logged in EVALUATION) · after Exp 4 that chunk contains no CPA step.
+- 2026-12-09 · The embedding index stores a hash of each chunk's embedded text and refuses to load stale vectors · IDs can survive a re-chunk while the text changes.
+- 2026-12-09 · `run_eval --cases` sends only those cases to Braintrust · the shared dataset made Braintrust run every case.
+- 2026-12-09 · Gemini usage is prepaid per call (AI Studio credits), not free on a subscription · discovered when the credits ran out; earlier cost notes corrected in EVALUATION.

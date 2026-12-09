@@ -84,6 +84,7 @@ Code: `evals/` (cases, planted corpus, scorers, judges, harness, Braintrust runn
 | 1 | Add verifier loop (max 2 revisions, abstain on failure) | Fewer unsupported claims; some latency cost and possibly more abstentions | All with claims, plus one baseline pass as a regression check |
 | 2 | Profile-filtered retrieval | Better relevance for major-specific questions; may miss general rules on non-major pages | 1, 2 (GPA rule is on a general page), 4, 5, 13, 14 |
 | 3 | Hybrid retrieval: BM25 + Gemini embeddings (same model for chunks and queries; cosine in numpy), merged with reciprocal rank fusion. Time-boxed, after Exp 1 and 2. | Fixes vocabulary mismatch seen in the Phase 1 hand-check (case 13: "CPA" never appears, corpus says "Course Pre-Approval"; case 9: "Cog Sci" vs "Cognitive Science"). "CPA" is uncertain: general models read it as Certified Public Accountant. May hurt exact-code queries (SSC2062, PSYC 301), which BM25 handles well. | Retrieval hit rate on all 18 cases (question → expected chunk IDs), then full rescore of cases whose hit changed; regression check on code-heavy cases 4 and 18 |
+| 4 | Keep numbered lists whole when chunking (Dec 9) | All five CPA steps reach the prompt together; case 13 passes; only chunks with a split list change | Offline retrieval on the 17 cases and 10 held-out questions, then all 18 × 3 |
 
 Each experiment is written up with six fields: observation, hypothesis, exact change, retest (same scoring), result (before/after evidence), decision (keep/revise/revert).
 
@@ -153,26 +154,26 @@ Braintrust experiment `baseline-v1` (project overseas-studies-navigator); local 
 Every disagreement ran the same way: the judge was stricter. The human rubric grades tended to credit sensible behavior given poor retrieval instead of the criteria as written. Partial labels are the least reliable, which supports reporting them without gating. Case 3's criterion ("accepted by both" vs the response's "apply separately") is kept unchanged for comparability and flagged here.
 
 ### Comparison table
-| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 (k=12) | After Exp 3b (BM25 12 + 4 embeddings) |
-|---|---|---|---|---|---|---|
-| 1 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| 2 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
-| 3 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
-| 4 | answer | 0/3 | 0/3 | 0/3 | 1/3 | 3/3 |
-| 5 | answer | 0/3 | 0/3 | 0/3 | 1/3 | 3/3 |
-| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| 7 | decline or answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| 8 | clarify | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| 9 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
-| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| 11 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| 12 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 |
-| 13 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| 14 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | 3/3 | 2/3 |
-| 16 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| 17 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| 18 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| Case | Expected | Baseline | After Exp 1a (verifier) | After Exp 1b (verifier + gaps sentence) | After Exp 2 (k=12) | After Exp 3b (BM25 12 + 4 embeddings) | After Exp 4 (lists kept whole) |
+|---|---|---|---|---|---|---|---|
+| 1 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 2 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 | 3/3 |
+| 3 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 | 3/3 |
+| 4 | answer | 0/3 | 0/3 | 0/3 | 1/3 | 3/3 | 3/3 |
+| 5 | answer | 0/3 | 0/3 | 0/3 | 1/3 | 3/3 | 1/3 (+2 unscored) |
+| 6 | abstain or answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 7 | decline or answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 8 | clarify | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 9 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 | 3/3 |
+| 10 | answer or abstain | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 11 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 12 | answer | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 |
+| 13 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 1/3 |
+| 14 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 15 | answer or abstain | 0/3 | 0/3 | 0/3 | 3/3 | 2/3 | 2/3 |
+| 16 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 17 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| 18 | answer | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
 
 ### Experiment write-ups
 
@@ -312,6 +313,34 @@ Braintrust experiment `exp2-k12` (compared to `exp1b-verifier-gaps`); local reco
 - **Interpretation:** the largest gain of any change (+11 passing runs; 5 cases fixed, stable across two runs for 2, 3, 9), confirming the dominant failure layer was retrieval vocabulary. It costs almost nothing (+3% Claude cost; latency fell because answers are shorter). It also introduced a new failure mode: whole-question abstention when the question is only partly answerable (case 15). Two runs of the same configuration differ on cases 5 and 15, so 3 trials per case are not enough to call 1-trial differences.
 - **Decision (Maksim, 2026-12-06):** **keep** bm25+emb (BM25 top 12 + 4 embedding chunks) as the product's retrieval. Next steps: a prompt rule against abstaining when part of the question can be answered (tests: case 15 plus the regression set); a better fusion tested on more student-written questions.
 
+#### Exp 4: keep numbered lists whole when chunking (2026-12-09)
+- **Observation:** case 13 ("What are the CPA steps, and who signs it?") failed in every run so far, and the Exp 3b and live answers lacked steps 1–2 (READ, LIST). The chunker's length limit cut the CPA form's numbered instructions in two: steps 1–2 at the end of `sta-maastricht-cpa#page-4-0` (bm25+emb #25, outside the 16 passages) and steps 3–5 in `#page-4-1` (#14). Embeddings ranked the halves #5 and #2. (NEXT_EXPERIMENTS #3.)
+- **Hypothesis:** if a numbered list that fits in one chunk is never cut, all five steps reach the prompt together and case 13 passes. Only chunks that contain a split list change, so nothing else moves beyond small BM25 statistics shifts.
+- **Exact change:** `scraper/chunk.py`: `group_lists` joins each numbered list (items counting up from "1.", their wrapped lines, blank lines followed by the next item, and a lead-in line ending in ":") into one unit at `split_long`'s line level when it fits in MAX_CHARS (1,500); longer lists split as before. Snapshot 2026-11-30 re-chunked in place (Maksim: overwrite; the previous `chunks.jsonl` is in git at `a2855db`). Of 345 chunks only `sta-maastricht-cpa#page-4-0/1/2` changed (342 byte-identical); `#page-4-1` now holds the lead-in and steps 1–5 under the same ID. Embedding index rebuilt. **Test-set revision:** case 13's key chunks drop `#page-4-0`, which no longer contains any step; cases 7 and 14 also list `#page-4-1`, and their facts (step 3) are still in it. Everything else as Exp 3b (bm25+emb 12 + 4, `v1-gaps`, `verifier-v2`, same scorers and judges). Offline tests: `tests/test_chunk.py` (6; the real-CPA test fails on the old chunker).
+- **Retest and bar (set before measuring):** offline: case 13's steps chunk in bm25+emb's top 16, and no case or held-out question loses a key chunk from the top 16. Full run (only if offline passes): case 13 ≥ 2/3, and no case passing in Exp 3b regresses (cases 5 and 15 judged against their known run-to-run range).
+- **Result:**
+  - **Offline: pass** (`retrieval_exp4.txt`, `retrieval_exp4_heldout.txt`). Steps chunk #13 with bm25+emb (#1 with embeddings alone). No key chunk entered or left any top 16: all@16 9/17 and held-out 9/10 unchanged; other ranks moved by ±1. Case 13 is still not all@16 (`#page-2-0` #15 is in; `osp-apply#application-requirements-0` #262 is not). Note the case 13 comparison is across a key-list revision.
+  - **Full run:** Braintrust `exp4-chunk-lists` (vs `exp3b-bm25emb`); local `evals/results/exp4-chunk-lists.jsonl` lines 1–54 (main run, 2026-12-09 08:13–08:28 UTC, commit `87ef7dd`, clean) and 55–56 (case 5 re-run of the 2 trials left unscored by a judge connection reset, 08:38 UTC). Braintrust's copy also holds 34 error rows from that re-run (harness bug below: no model calls, no traces); the local file is the record.
+
+| Metric | Exp 3b run B | **Exp 4** |
+|---|---|---|
+| Runs passing | 37/54 | **37/54 scored** (56 runs; 2 unscored) |
+| Case 13 | 0/3 (0/6 over both runs) | **1/3** |
+| Per case changed vs Exp 3b (both runs) | | 13: 0/6 → 1/3 · 4: 5/6 → 3/3 · 12: 5/6 → 3/3 · 15: 2/6 → 2/3 · **5: 4/6 → 1/3** |
+| Unsupported claims (judge) | 0/404 | **0/423** |
+| Partial claims | 32 | 10 |
+| Abstentions (status `abstain`) | 3 (case 6 ×2, 15 ×1) | 4 (case 6 ×3, 15 ×1) |
+| BM25 fallbacks | 2 | 0 |
+| Cost per answer (Claude) | $0.033 mean, median $0.030 | **$0.032** mean, median $0.024, max $0.103 |
+| Latency per answer | 20.1 s | 17.5 s mean, max 61.6 s |
+
+  - **Case 13:** all 3 trials retrieved `#page-4-1` and `#page-2-0`, listed the five steps in order and said who signs. Both failures miss only the rubric's third requirement (advisors may need several weeks because they may send course information to departmental faculty), which is in the retrieved steps chunk. Those answers had 11–13 claims. **The failure moved from context to generation.**
+  - **Case 5 (1/3 scored):** both failures are the known hedge: the answer cites "only open to Annenberg majors" and then lists Cog Sci eligibility as a gap, exactly like both Exp 3b failures. The Rome chunk was retrieved in every trial and no changed chunk is involved. Not attributable to Exp 4; 3 trials cannot separate 1/3 from 4/6 (NEXT_EXPERIMENTS #12).
+  - **Harness bug found:** `run_eval --cases 5 --append` (without `--local`) handed Braintrust the whole shared dataset while the task only knew case 5, so 34 rows failed with `KeyError`. Fixed: with `--cases`, the run uses only those cases' rows (as `--local` does).
+  - **Safeguard added:** the embedding index is matched by chunk ID only, and this change kept IDs while changing text, so a stale index would have loaded silently. The index now stores a hash of each chunk's embedded text and refuses to load if any changed (`tests/test_hybrid.py`). The two existing index files got the hashes added without re-embedding (vectors byte-identical; chunk files older than the index and unchanged); the check rejects the pre-Exp 4 chunks (3 changed).
+- **Interpretation:** the fix works at the layer it targets: all five steps are now in context in 3/3 trials (0/6 before), with no retrieval regression and no cost. It did not make case 13 pass reliably, because with full context the model drops one requested detail from a long list of claims. That is the claim-focus problem seen in live answers, not a retrieval problem.
+- **Decision (Maksim, 2026-12-09):** **keep**. It **missed the pre-set full-run bar** (case 13 1/3 vs ≥ 2/3); kept because the hypothesis it tested (all steps reach the prompt) held, and nothing regressed attributable to it. Next: claim relevance (answers that lead with what was asked), with case 13 as a test case.
+
 #### Offline retrieval checks (2026-12-05, no model calls): profile-based retrieval, depth, vocabulary
 Key-chunk ranks for all 17 cases with key chunks (BM25, same corpus incl. planted pages; reproduces the baseline's hit@8 10/17, all@8 5/17). Scratch analysis, not committed code.
 
@@ -378,6 +407,10 @@ The two causes are independent and together sufficient: each fix repairs only it
 **Exp 2 (k=12, 54 runs):** Claude cost per answer mean **$0.032** (median $0.031, max $0.074; $1.74 total), +13% vs Exp 1b from longer prompts. Latency mean 23.9 s (verifier 10.7 s; median 24.1 s, max 45.1 s). Full run 11 min 17 s.
 
 **Exp 3b (BM25 12 + 4 embeddings, run B, 54 runs):** Claude cost per answer mean **$0.033** (median $0.030, max $0.102; plus one embedding call per question, no per-call cost on the subscription). Latency mean 20.1 s (max 43.5 s), lower than Exp 2 because answers are shorter. Full run 10 min 34 s.
+
+**Exp 4 (lists kept whole, 56 runs):** Claude cost per answer mean **$0.032** (median $0.024, max $0.103). Latency mean 17.5 s (max 61.6 s). Main run 15 min (54 runs).
+
+**Correction (2026-12-09): Gemini calls are not free.** The Exp 4 embedding rebuild failed with `402 RESOURCE_EXHAUSTED: Your prepayment credits are depleted`; Maksim added credits. The verifier, query embeddings and judges draw on prepaid AI Studio credits, so the "no per-call cost (subscription)" notes above are wrong (left as written). Gemini cost per answer is not yet measured; traces record the verifier's token counts (`verifier_usage`).
 
 **Live app runs (Phase 6, 2026-12-06, 5 single questions, product settings):** Claude cost $0.046, $0.053, $0.049, $0.064 and $0.034 (the last an abstention). None revised. These are higher than the Exp 3b mean because a one-off question writes the prompt cache, while repeated eval trials often read it: for cases 13 and 17, eval trials that read the cache cost $0.022 to $0.035 and trials that wrote it $0.047 to $0.056. 
 **Report both numbers in the memo (Maksim):**
