@@ -1,11 +1,14 @@
-"""question + profile -> BM25 top-k -> generator -> parse + validate [-> verify -> revise, Exp 1] -> trace file."""
+"""question + profile -> BM25 top-k -> generator -> parse + validate [-> verify -> revise, Exp 1]
+[+ claim relevance labels, in parallel with the verifier, Exp 5] -> trace file."""
 import json
 import secrets
 import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import embeddings, generator, prompts, verifier
+from . import embeddings, generator, prompts, relevance, verifier
 from .retrieval import EXTRA, RRF_K, SNAPSHOTS, HybridRetriever, Retriever, load_chunks
 from .schema import parse_output
 
@@ -14,7 +17,7 @@ TRACES = ROOT / "traces"
 K = 8
 MAX_REVISIONS = 2
 # What the app and navigator.ask run. run()'s own defaults stay the baseline so old runs remain reproducible.
-PRODUCT = dict(k=12, retrieval="bm25+emb", verify=True, prompt_version="v1-gaps")
+PRODUCT = dict(k=12, retrieval="bm25+emb", verify=True, prompt_version="v1-gaps", sort_claims=True)
 UNVERIFIED = {"status": "abstain", "claims": [], "related_courses": [], "conflicts": [], "clarifying_question": None,
               "declined": None, "gaps": ["No answer could be verified against the sources, so none is shown. "
                                          "Please ask your study abroad advisor."]}
@@ -44,13 +47,15 @@ def get_retriever(snapshot=None, method="bm25"):
 
 def run(question, profile, snapshot=None, k=K, generate=generator.generate, trace_dir=TRACES, retriever=None,
         verify=False, check=verifier.verify, prompt_version=prompts.PROMPT_VERSION, retrieval="bm25",
-        on_stage=lambda stage: None, source=None):
+        on_stage=lambda stage: None, source=None, sort_claims=False, label=relevance.label):
     """Returns (trace dict, trace path). `generate` and `check` are injectable so tests run without models;
     `retriever` replaces the snapshot's retriever (evals use it for the planted-page test corpus).
     verify=False is the baseline: one generation, schema check only. verify=True (Exp 1): every claim is verified;
     a failing response is revised up to MAX_REVISIONS times, then the whole answer abstains.
     `on_stage` is told "retrieving", "generating", "verifying" or "revising" (for progress display only).
-    `source` marks where a run came from (the app passes "app"); without it the trace has no such field."""
+    `source` marks where a run came from (the app passes "app"); without it the trace has no such field.
+    sort_claims=True (Exp 5): each parsed attempt's claims are labelled direct / context / unrelated by `label`, in a
+    thread started as soon as the attempt is parsed, so the call overlaps the verifier. Display only."""
     on_stage("retrieving")
     ret = retriever or get_retriever(snapshot, retrieval)
     snapshot = ret.chunks[0]["snapshot"]
@@ -60,11 +65,12 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
     user = prompts.build_user_message(profile, question, ranked, snapshot)
 
     attempts, message, final, unverified = [], user, None, False
+    pool, labelling = (ThreadPoolExecutor(1) if sort_claims else None), []  # labelling: [(attempt, future)]
     for _ in range(1 + (MAX_REVISIONS if verify else 0)):
         on_stage("revising" if attempts else "generating")
         gen = generate(system, message)
         att = {"user": message, "raw_output": gen["raw_output"], "parsed": None, "validation_error": None,
-               "generator_error": gen["error"], "verifier": None,
+               "generator_error": gen["error"], "verifier": None, "relevance": None,
                **{f: gen[f] for f in ("model_reported", "usage", "cost_usd", "duration_ms")}}
         attempts.append(att)
         if gen["error"]:
@@ -73,6 +79,8 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         resp, att["validation_error"] = parse_output(gen["raw_output"])
         if resp is not None:
             att["parsed"] = resp.model_dump()
+            if pool and att["parsed"]["claims"]:
+                labelling.append((att, pool.submit(label, question, profile, att["parsed"]["claims"])))
         if not verify:
             outcome, final = (resp.status, att["parsed"]) if resp else ("invalid_output", None)
             break
@@ -93,6 +101,12 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         message = prompts.build_revision_message(user, gen["raw_output"], problems)
     else:  # verify on and no attempt passed: abstain on the whole answer
         outcome, final, unverified = "abstain", UNVERIFIED, True
+    wait = time.monotonic()  # time the student waits for labels after everything else is done
+    for att, future in labelling:
+        att["relevance"] = future.result()
+    wait_ms = round((time.monotonic() - wait) * 1000) if labelling else None
+    if pool:
+        pool.shutdown()
 
     def total(values):
         values = [v for v in values if v is not None]
@@ -114,7 +128,8 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
                       if retrieval in ("hybrid", "bm25+emb") else {}),
                    "model_requested": generator.MODEL, "prompt_version": prompt_version,
                    **({"verifier_model": verifier.MODEL, "verifier_prompt_version": verifier.PROMPT_VERSION,
-                       "revision_version": prompts.REVISION_VERSION, "max_revisions": MAX_REVISIONS} if verify else {})},
+                       "revision_version": prompts.REVISION_VERSION, "max_revisions": MAX_REVISIONS} if verify else {}),
+                   **({"relevance_version": relevance.PROMPT_VERSION} if sort_claims else {})},
         "model_reported": first["model_reported"],
         "profile": profile, "question": question,
         "retrieved": [{"rank": i + 1, "chunk_id": c["id"], "score": float(s), **(rinfo["ranks"][i] if "ranks" in rinfo else {})}
@@ -123,6 +138,8 @@ def run(question, profile, snapshot=None, k=K, generate=generator.generate, trac
         "prompt": {"system": system, "user": user},
         "raw_output": last["raw_output"],  # final attempt; every attempt is in `attempts`
         "parsed": final,  # what the student sees: the verified response, UNVERIFIED, or null
+        "relevance": last["relevance"] if final is not None and final is last["parsed"] else None,  # labels for `parsed`
+        "relevance_wait_ms": wait_ms,  # added latency from labelling (it overlaps the verifier)
         "validation_error": last["validation_error"],
         "verifier": [a["verifier"] for a in attempts] if verify else None,  # one entry per attempt
         "revisions": len(attempts) - 1,

@@ -120,3 +120,5 @@ Newest last. Format: date · decision · reason.
 - 2026-12-09 · The embedding index stores a hash of each chunk's embedded text and refuses to load stale vectors · IDs can survive a re-chunk while the text changes.
 - 2026-12-09 · `run_eval --cases` sends only those cases to Braintrust · the shared dataset made Braintrust run every case.
 - 2026-12-09 · Gemini usage is prepaid per call (AI Studio credits), not free on a subscription · discovered when the credits ran out; earlier cost notes corrected in EVALUATION.
+- 2026-12-09 · Claim relevance is a separate Gemini call, run in parallel with the verifier, display only (Exp 5) · relabelling inside the verifier could shift support verdicts; the parallel call adds no measurable wait.
+- 2026-12-09 · Context claims stay visible ("Also good to know"); only unrelated claims are collapsed, never removed (Maksim, after blind labelling) · many context claims matter, and direct vs context is ambiguous even for a person.

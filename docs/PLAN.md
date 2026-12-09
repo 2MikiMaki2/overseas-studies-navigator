@@ -18,7 +18,7 @@ Due **Dec 9, 2026**. Priority: hit every capstone requirement (see `docs/CAPSTON
 - [x] Two capabilities visible: grounded retrieval + verification loop ("How this answer was made" panel in the app)
 - [x] Baseline saved (tagged commit); 18 cases incl. ≥2 failure probes, each with input, expected, actual, pass/fail, evidence
 - [x] One run reconstructed and diagnosed by layer
-- [x] Two experiments with all six fields and before/after retests (incl. a regression check): six written up (1a, 1b, 2, 3a offline, 3b, 4)
+- [x] Two experiments with all six fields and before/after retests (incl. a regression check): seven written up (1a, 1b, 2, 3a offline, 3b, 4, 5)
 - [ ] Memo: product + links, investigation, reflection (DVF revisited + one outcome metric), next steps; no secrets
 - [x] Measured cost per answer (baseline $0.026; re-measured after every experiment; final config $0.033 eval average with a mostly warm cache, ~$0.05 for a single live question: report both)
 
@@ -32,6 +32,7 @@ Due **Dec 9, 2026**. Priority: hit every capstone requirement (see `docs/CAPSTON
 - 2026-12-06: Phase 6, first checkpoint. `app.py` runs the whole journey with the `PRODUCT` settings (5 live questions; cases 13 and 17 still fail, retrieval). Waiting for Maksim's review before the "how this answer was made" panel and the candidate-gaps log.
 - 2026-12-06: Phase 6 complete. Added after review: "How this answer was made" panel, candidate-gaps log, links-only conflicts, readable names for two PDFs; `requirements.txt` fixed and checked in a fresh environment (77 tests, live run). Next: Phase 7 memo and rehearsal. Open for rehearsal: demo questions 1 to 4 have weak spots (EVALUATION, "Live demo check"). README setup instructions written.
 - 2026-12-09: Exp 4 (keep numbered lists whole when chunking): offline bar passed; full run 37/54 scored; case 13 1/3 (all CPA steps now in context; failure moved to generation): missed the pre-set bar, kept (Maksim). Fixed `run_eval --cases` with Braintrust, added text hashes to the embedding index. Gemini is prepaid per call (credits ran out once). Next: claim-relevance experiment, then memo; demo 7 pm.
+- 2026-12-09: Exp 5 (claim relevance, display only): agreement with Maksim's blind labels 69%, missed the 80% bar; added wait 0–0.9 s live. Kept in a revised design (direct first, context visible, unrelated collapsed). Next: memo; demo 7 pm.
 
 ## Phase 6 handoff (UI, Dec 7)
 Start in Claude Code in this repo (it can run Streamlit and the models; the chat VM can't). Read `CLAUDE.md`, this file, and the last `DEVLOG.md` entry; `docs/DESIGN.md` for principles; `docs/EVALUATION.md` only for numbers.

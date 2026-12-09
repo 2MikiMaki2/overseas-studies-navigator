@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 from navigator import pipeline
 from navigator.render import chunks_index, render
 from tests.test_loop import ANSWER, CIT, FakeGen, check
+from tests.test_relevance import LABELS, THREE
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 REAL_RUN = pipeline.run
@@ -50,11 +51,14 @@ class AppTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.calls = []
 
-    def app(self, outputs=(ANSWER,), verdicts=("pass",), checker=None):
+    def app(self, outputs=(ANSWER,), verdicts=("pass",), checker=None, labels=None):
         def fake_run(question, profile, **kwargs):
             self.calls.append((question, profile, kwargs))
+            sorting = dict(sort_claims=True, label=lambda q, p, claims: {
+                "labels": labels, "error": None, "usage": [], "version": "test", "duration_ms": 0}) if labels else {}
             return REAL_RUN(question, profile, trace_dir=self.tmp.name, generate=FakeGen(*outputs),
-                            check=checker or check(*verdicts), verify=True, source=kwargs["source"], on_stage=kwargs["on_stage"])
+                            check=checker or check(*verdicts), verify=True, source=kwargs["source"],
+                            on_stage=kwargs["on_stage"], **sorting)
 
         for patch in (mock.patch.object(pipeline, "run", fake_run),
                       mock.patch.object(pipeline, "ROOT", Path(self.tmp.name)),  # profile.json goes here
@@ -111,6 +115,20 @@ class AppTests(unittest.TestCase):
         decline = {"status": "decline", "declined": "Advisors decide."}
         self.assertIn("Advisors decide.", self.submit(self.app(outputs=(decline,))))
 
+
+    def test_direct_claims_first_then_context_and_unrelated_collapsed(self):
+        at = self.app(outputs=(THREE,), labels=LABELS)
+        self.submit(at)
+        self.assertEqual(at.expander[0].label, "Other facts, not about your question (1)")
+        self.assertIn("Unrelated.", " ".join(m.value for m in at.expander[0].markdown))
+        shown = [m.value for m in at.markdown if m.value.startswith("- ") and "Unrelated." not in m.value]
+        self.assertEqual([c.split(" ")[1] for c in shown], ["Direct.", "Context."])  # direct first, context visible
+        self.assertIn("3. Sorting", " ".join(m.value for m in at.expander[1].markdown))
+
+    def test_no_direct_claim_says_so_and_shows_everything(self):
+        text = self.submit(self.app(outputs=(THREE,), labels=[{**x, "relevance": "context"} for x in LABELS]))
+        self.assertIn("None of the verified claims answers your question directly", text)
+        self.assertIn("Unrelated.", text)
 
     def gaps_log(self):
         path = Path(self.tmp.name) / "traces" / "candidate_gaps.jsonl"

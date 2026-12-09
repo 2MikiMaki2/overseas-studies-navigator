@@ -6,7 +6,7 @@ import re
 
 import streamlit as st
 
-from navigator import pipeline
+from navigator import pipeline, relevance
 from navigator.prompts import section
 from navigator.render import EQUIV_LABEL, checked_titles, chunks_index
 from navigator.retrieval import LINK
@@ -97,9 +97,25 @@ def show_answer(trace, chunks):
         st.info(md(p["clarifying_question"]) + "\n\nAdd it to your profile or question and ask again.")
     if outcome == "decline":
         st.info("Can't help with that: " + md(p["declined"]))
-    for claim in p["claims"]:
-        marks = dict.fromkeys(mark(c["chunk_id"]) for c in claim["citations"])  # two quotes, one source: one marker
-        st.markdown(f"- {md(claim['text'])} " + " ".join(marks))
+    def show_claims(claims):
+        for claim in claims:
+            marks = dict.fromkeys(mark(c["chunk_id"]) for c in claim["citations"])  # two quotes, one source: one marker
+            st.markdown(f"- {md(claim['text'])} " + " ".join(marks))
+
+    # Exp 5: claims that answer the question first, then context; only unrelated ones are collapsed (never removed,
+    # Maksim: context claims are often important). No labels: shown as before.
+    labels = {x["claim"]: x["relevance"] for x in (trace.get("relevance") or {}).get("labels") or []}
+    tiers = {t: [c for i, c in enumerate(p["claims"], 1) if labels.get(i, "direct") == t] for t in relevance.LABELS}
+    if p["claims"] and not tiers["direct"]:
+        st.info("None of the verified claims answers your question directly. Here is everything that was found.")
+        tiers = {"direct": p["claims"], "context": [], "unrelated": []}
+    show_claims(tiers["direct"])
+    if tiers["context"]:
+        st.markdown("**Also good to know**")
+        show_claims(tiers["context"])
+    if tiers["unrelated"]:
+        with st.expander(f"Other facts, not about your question ({len(tiers['unrelated'])})"):  # closed; no rerun
+            show_claims(tiers["unrelated"])
 
     if p["related_courses"]:
         st.subheader("Related courses")
@@ -182,6 +198,16 @@ def show_how(trace, chunks):
             for problem in (check or {}).get("problems", []):
                 if not problem.startswith("Claim "):  # related courses and conflicts citing unknown passages
                     st.caption("❌ " + md(problem))
+
+        rel = trace.get("relevance")
+        if rel:
+            wait = (trace.get("relevance_wait_ms") or 0) / 1000
+            st.markdown(f"**3. Sorting** (display only, runs alongside the check; added wait {wait:.1f} s)")
+            if not rel["labels"]:
+                st.caption("Sorting was unavailable, so the claims are shown unsorted.")
+            for x in rel["labels"] or []:
+                st.markdown(f"{x['relevance']}: {md(trace['parsed']['claims'][x['claim'] - 1]['text'])}")
+                st.caption(md(x["reason"] or ""))
 
 
 st.set_page_config(page_title="Overseas Studies Navigator")

@@ -84,6 +84,7 @@ Code: `evals/` (cases, planted corpus, scorers, judges, harness, Braintrust runn
 | 1 | Add verifier loop (max 2 revisions, abstain on failure) | Fewer unsupported claims; some latency cost and possibly more abstentions | All with claims, plus one baseline pass as a regression check |
 | 2 | Profile-filtered retrieval | Better relevance for major-specific questions; may miss general rules on non-major pages | 1, 2 (GPA rule is on a general page), 4, 5, 13, 14 |
 | 3 | Hybrid retrieval: BM25 + Gemini embeddings (same model for chunks and queries; cosine in numpy), merged with reciprocal rank fusion. Time-boxed, after Exp 1 and 2. | Fixes vocabulary mismatch seen in the Phase 1 hand-check (case 13: "CPA" never appears, corpus says "Course Pre-Approval"; case 9: "Cog Sci" vs "Cognitive Science"). "CPA" is uncertain: general models read it as Certified Public Accountant. May hurt exact-code queries (SSC2062, PSYC 301), which BM25 handles well. | Retrieval hit rate on all 18 cases (question → expected chunk IDs), then full rescore of cases whose hit changed; regression check on code-heavy cases 4 and 18 |
+| 5 | Claim relevance labels (display only): direct claims first (Dec 9) | Answers are easier to read without hiding anything important; no added wait | Labeller on all saved Exp 4 answers; Maksim's blind labels; live demo questions |
 | 4 | Keep numbered lists whole when chunking (Dec 9) | All five CPA steps reach the prompt together; case 13 passes; only chunks with a split list change | Offline retrieval on the 17 cases and 10 held-out questions, then all 18 × 3 |
 
 Each experiment is written up with six fields: observation, hypothesis, exact change, retest (same scoring), result (before/after evidence), decision (keep/revise/revert).
@@ -341,6 +342,29 @@ Braintrust experiment `exp2-k12` (compared to `exp1b-verifier-gaps`); local reco
 - **Interpretation:** the fix works at the layer it targets: all five steps are now in context in 3/3 trials (0/6 before), with no retrieval regression and no cost. It did not make case 13 pass reliably, because with full context the model drops one requested detail from a long list of claims. That is the claim-focus problem seen in live answers, not a retrieval problem.
 - **Decision (Maksim, 2026-12-09):** **keep**. It **missed the pre-set full-run bar** (case 13 1/3 vs ≥ 2/3); kept because the hypothesis it tested (all steps reach the prompt) held, and nothing regressed attributable to it. Next: claim relevance (answers that lead with what was asked), with case 13 as a test case.
 
+#### Exp 5: claim relevance labels, display only (2026-12-09)
+- **Observation (Maksim, live answers):** answers are lists of 6–13 verified claims; the claim that answers the question is sometimes first, sometimes buried (live "Who do I send the CPA to?": the answer was claim 4 of 5). Exp 4's case 13 failures had 11–13 claims and dropped the one requested detail.
+- **Hypothesis:** a separate model call can label each verified claim as direct (answers the question), context (helps act on it) or unrelated, well enough to show direct claims first and collapse the rest, without hiding claims a student needs and without adding wait (the call overlaps the verifier).
+- **Exact change:** `navigator/relevance.py` (`relevance-v1`, `gemini-3.6-flash` via the verifier's client, question + profile + claim texts; ties go to the more visible label; never raises: no labels = unsorted). `pipeline.run(sort_claims=True)` starts it in a thread as soon as an attempt is parsed; the trace stores the shown attempt's labels and `relevance_wait_ms` (wait after everything else finished). On in `PRODUCT` only; eval runs unchanged. App: direct claims first; "How this answer was made" adds the labels and reasons. Verification is untouched. Chose a separate call over relabelling inside the verifier so the support verdicts can't shift (the verifier never sees the question).
+- **Retest and bar (set before measuring, 2026-12-09 00:5x):** offline on every saved Exp 4 answer (`python -m evals.label_relevance label exp4-chunk-lists`, no Claude calls) and against Maksim's blind labels of 49 claims from 5 answers (cases 13, 14, 5, 16, 9; fixed-seed sample, `evals/results/relevance-blind.csv`, labelled before seeing the labeller's output). Bar: direct vs not-direct agreement with Maksim ≥ 80%; at most 1 claim Maksim calls direct labelled unrelated; median share of claims shown up front ≤ 50%; every rubric-passing answer has ≥ 1 direct claim; added wait ≤ 5 s (median, live).
+- **Result:**
+
+| Bar | Result | |
+|---|---|---|
+| Direct vs not-direct agreement ≥ 80% | **34/49 (69%)** | **fail** |
+| Maksim-direct labelled unrelated ≤ 1 | 1 | pass (at the limit) |
+| Median share shown up front (direct) ≤ 50% | 37.5% (46 answers, 0 labeller errors) | pass |
+| Every rubric-passing answer has a direct claim | all 46 answers have one | pass |
+| Added wait ≤ 5 s (live, 4 answers) | 0, 0, 0, 0.9 s | pass |
+
+  - Exact 3-way agreement 30/49. 12 of the 15 direct-vs-not disagreements are direct ↔ context, the boundary Maksim also found hard (case 5's comparison question: "any fact about Rome or Maastricht could be direct"). Case 16: Maksim called 4 passport claims direct, the labeller context. Case 14: Maksim called the department's general approval rules unrelated (the question means study abroad); the labeller read the question literally. The same ambiguity hurts retrieval: without "study abroad" in the question, general Cog Sci pages win (Maksim; candidate fix: NEXT_EXPERIMENTS 1(c)).
+  - Labeller time offline: median 7.4 s, max 29.0 s; the verifier takes ~7.5 s, so it is hidden in most runs. Live (`traces/20261209T2235*` to `T2242*`, source app): labeller 4.3–9.0 s, added wait 0 / 0 / 0 / 0.9 s; the abstention had no claims to label. A 3 s cap on the wait was proposed and not added (not needed so far).
+  - Labels across the 46 answers: 194 direct, 222 context, 17 unrelated (4%).
+  - Live labels, read by hand: CPA (case 13) 9 direct (the five steps and who signs) then 2 context: clearly easier to read. Advisor question: the Maastricht advisor (Ana Arellano) among the direct claims, but so are advisors for other regions. **Errors:** Flex Core Tier 1: the USC Tier 1 course list labelled context (it is half the answer); "programs that fit my major": the CUHK student anecdote labelled direct.
+- **Design revised after labelling (Maksim):** context claims stay visible under "Also good to know", because many are important; only unrelated claims are collapsed ("Other facts, not about your question (n)"), never removed. With that design the direct/context boundary, where most disagreement is, decides only the order. Measured on the same labels: shown vs hidden agreement 42/49 (86%); 2 claims Maksim would show are hidden (case 14's "up to four upper-division requirements abroad", case 9's GE/Writing rule). This revision was made after seeing the disagreement, so it does not turn the failed bar into a pass.
+- **Interpretation:** a model can sort claims usefully where the question is specific (CPA steps), but "directly answers" is not a crisp category, even for the person who wrote the questions. The useful product effect is ordering; collapsing touches 4% of claims. Costs one Gemini call per answer and no measurable wait.
+- **Decision (Maksim, 2026-12-09):** **keep**, in the revised form (direct first, context visible, unrelated collapsed). Recorded as **missing the pre-set agreement bar** (69% vs 80%). Known mislabels to expect in the demo: Flex Core Tier 1 list under "Also good to know".
+
 #### Offline retrieval checks (2026-12-05, no model calls): profile-based retrieval, depth, vocabulary
 Key-chunk ranks for all 17 cases with key chunks (BM25, same corpus incl. planted pages; reproduces the baseline's hit@8 10/17, all@8 5/17). Scratch analysis, not committed code.
 
@@ -409,6 +433,8 @@ The two causes are independent and together sufficient: each fix repairs only it
 **Exp 3b (BM25 12 + 4 embeddings, run B, 54 runs):** Claude cost per answer mean **$0.033** (median $0.030, max $0.102; plus one embedding call per question, no per-call cost on the subscription). Latency mean 20.1 s (max 43.5 s), lower than Exp 2 because answers are shorter. Full run 10 min 34 s.
 
 **Exp 4 (lists kept whole, 56 runs):** Claude cost per answer mean **$0.032** (median $0.024, max $0.103). Latency mean 17.5 s (max 61.6 s). Main run 15 min (54 runs).
+
+**Exp 5 (relevance labels, live, 4 answers):** Claude cost $0.046 to $0.063 per answer (cold cache, as in Phase 6); one more Gemini call per answer (labeller), cost not measured; added wait 0 to 0.9 s.
 
 **Correction (2026-12-09): Gemini calls are not free.** The Exp 4 embedding rebuild failed with `402 RESOURCE_EXHAUSTED: Your prepayment credits are depleted`; Maksim added credits. The verifier, query embeddings and judges draw on prepaid AI Studio credits, so the "no per-call cost (subscription)" notes above are wrong (left as written). Gemini cost per answer is not yet measured; traces record the verifier's token counts (`verifier_usage`).
 
